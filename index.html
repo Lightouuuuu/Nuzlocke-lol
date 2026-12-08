@@ -171,6 +171,8 @@ nav.tabs a:hover{color:var(--ink)}nav.tabs a.on{color:var(--ink);border-bottom-c
 .node.fut::before{background:repeating-linear-gradient(90deg,#4a3c3f 0 6px,transparent 6px 12px)}
 .st{width:56px;height:56px;transform:rotate(45deg);border-radius:6px;display:grid;place-items:center;position:relative;z-index:1;border:2px solid #4a3c3f;background:var(--p2)}
 .st>*{transform:rotate(-45deg);font:700 16px var(--cf)}
+.st.img{overflow:hidden;padding:0}.st .sti{position:absolute;left:50%;top:50%;width:142%;height:142%;margin:-71% 0 0 -71%;background:#111 50% 20%/cover no-repeat;transform:rotate(-45deg)}
+.st.img.l .sti{filter:saturate(.55) brightness(.8)}
 .st.w{background:#123d2b;border-color:var(--ok);color:var(--ok)}.st.l{background:#3a1117;border-color:var(--red);color:var(--red2)}
 .st.pl{box-shadow:0 0 0 4px #0c090a,0 0 0 6px #5b8cff}
 .st.cap{box-shadow:0 0 0 4px #0c090a,0 0 0 6px var(--warn)}.st.fut{border-style:dashed;color:var(--mute)}
@@ -197,6 +199,7 @@ nav.tabs a:hover{color:var(--ink)}nav.tabs a.on{color:var(--ink);border-bottom-c
     </div>
     <div id="diffPick" hidden>
      <div class="sth"><div><div class="stk" id="dfStep">Nouvelle run · étape 2 / 3</div><h2>Difficulté</h2></div><span class="muted">Règle toutes les options d'un coup · modifiable ensuite dans Paramètres</span></div>
+     <div class="rtpick" id="rtPick"><span class="lb">Type de run</span><span class="seg" id="rtSeg"><button data-v="ranked">Classée</button><button data-v="normal">Normale · draft et partie rapide</button></span><label id="gwLab" hidden>Objectif <input id="gwIn" type="number" min="10" max="300" step="5" value="50" style="width:80px"> victoires</label></div>
      <div class="dcards" id="dcards"></div>
     </div>
     <div id="starterStep"><div class="sth"><div><div class="stk" id="stStep">Nouvelle run · étape 2 / 2</div><h2>Choisis ton starter</h2></div><span class="muted">Niv. 1 · skin et build fixés pour toute la run</span></div>
@@ -430,7 +433,7 @@ textarea{width:100%;min-height:90px;font:12px/1.4 ui-monospace,monospace;border-
         <div class="panel grp"><div class="ph">Client League of Legends</div>
           <div class="rw"><span class="lb">État<small id="accStatus">Recherche de l'appli de bureau…</small></span><span style="display:flex;gap:8px"><button class="btn" id="lBtn" hidden>Connecter</button><button class="btn" id="lSync" hidden>Synchroniser</button></span></div>
           <div class="rw"><span class="lb">Riot ID</span><span class="cd" id="riotId" style="font-size:18px">—</span></div>
-          <div class="rw"><span class="lb">Parties importées</span><span class="seg" id="qSeg"><button data-v="420">Solo/duo</button><button data-v="420,440">Solo + flex</button><button data-v="400,420,430,440,490">Toute la Faille</button></span></div>
+          <div class="rw"><span class="lb">Parties importées</span><span class="seg" id="qSeg"><button data-v="420">Solo/duo</button><button data-v="420,440">Solo + flex</button><button data-v="400,420,430,440,480,490">Toute la Faille</button></span></div>
           <div class="rw"><span class="lb">Rang suivi<small>Le classement qui fait monter ta montagne. Prends Flex si vous jouez en groupe.</small></span><span class="seg" id="rqSeg"><button data-v="solo">Solo/duo</button><button data-v="flex">Flex</button></span></div>
         </div>
         <p class="muted">L'appli lit le client LoL ouvert sur ton PC : aucun mot de passe ni clé Riot. Seules les parties jouées après ta première connexion comptent.</p>
@@ -585,6 +588,7 @@ textarea{width:100%;min-height:90px;font:12px/1.4 ui-monospace,monospace;border-
 /* Journal : titre en haut, saisie à côté de l'historique */
 .jgrid>form{max-width:none!important}
 #gameForm{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) minmax(0,1.4fr) minmax(0,1fr) minmax(0,.8fr) auto;gap:10px 12px;align-items:end}
+.rtpick{display:flex;gap:12px 16px;align-items:center;justify-content:center;flex-wrap:wrap;margin:0 auto 22px}.rtpick .lb{font:700 13px var(--cf);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}.rtpick label{display:flex;gap:8px;align-items:center;color:var(--mute)}
 #gameForm .f2{display:contents}#gameForm>.ph{grid-column:1/-1}
 #gameForm .seg{min-height:40px;align-self:end}#gameForm .seg button{min-height:38px}
 #gameForm>.btn{min-height:40px!important;padding:0 22px;white-space:nowrap}
@@ -598,7 +602,7 @@ textarea{width:100%;min-height:90px;font:12px/1.4 ui-monospace,monospace;border-
 /* En-tête sur une ligne pour les écrans moyens */
 @media(max-width:1420px){nav.tabs a{padding:0 7px;font-size:13px;letter-spacing:.06em}.top .in{gap:6px 12px}}
 @media(max-width:1180px){nav.tabs a{padding:0 5px;font-size:12px;letter-spacing:.04em}.logo{font-size:18px}}
-@media(max-width:1200px){#capLbl{display:none}}
+@media(max-width:1520px){#capLbl{display:none}}
 @media(min-width:760px){.top .in{flex-wrap:nowrap!important}nav.tabs{flex:1 1 auto!important;min-width:0}.top .in>*:not(nav){flex:none;white-space:nowrap}}
 </style>
 <script>
@@ -607,7 +611,7 @@ const RAW="Aatrox:T|Ahri:M|Akali:MT|Akshan:MT|Alistar:S|Ambessa:TJ|Amumu:JS|Aniv
 const ROLES={T:"Top",J:"Jungle",M:"Mid",A:"ADC",S:"Support"};
 const TIERS=["Non classé","Fer","Bronze","Argent","Or","Platine","Émeraude","Diamant","Master","Grandmaster","Challenger"];
 const TABS=[["aventure","Aventure"],["equipe","Équipe"],["pc","PC"],["roue","Roue"],["memorial","Mémorial"],["dex","Pokédex"],["pantheon","Panthéon"],["journal","Journal"],["guide","Guide"],["parametres","Paramètres"]];
-const DEF={death:true,mercy:false,winCatch:true,winsPerRound:2,capLost:"round",killCap:true,killPct:5,neglect:true,neglectWarn:6,neglectDeath:10,obey:true,obeyMax:5,placements:true,placeCount:5,levels:true,events:true,eventPct:30,dupe:true,team6:true,teamOnly:true,roleEnc:false,coins:true,ach:true,nick:true,natures:true,lore:true,bounty:true,nemesis:true,lastBreath:true,daycare:true,bet:true,redeem:true,tower:true,injuries:false,ban:true,banEvery:5,banLen:3,sharedDupe:true,killAlert:true};
+const DEF={death:true,mercy:false,winCatch:true,winsPerRound:2,capLost:"round",killCap:true,killPct:5,neglect:true,neglectWarn:6,neglectDeath:10,obey:true,obeyMax:5,placements:true,placeCount:5,levels:true,events:true,eventPct:30,dupe:true,team6:true,teamOnly:true,roleEnc:false,coins:true,ach:true,nick:true,natures:true,lore:true,bounty:true,nemesis:true,lastBreath:true,daycare:true,bet:true,redeem:true,tower:true,injuries:false,ban:true,banEvery:5,banLen:3,sharedDupe:true,killAlert:true,ownedOnly:true,ownedRot:false};
 /* Règles affichées dans Paramètres : [titre du groupe, [[type, clé, libellé, aide, options]]] */
 const RULE_UI=[
  ["Niveaux",[["sw","levels","Niveaux des champions","Chaque victoire d'un champion lui donne un niveau (10 au maximum). Chaque niveau débloque un nouveau build ou une nouvelle page de runes, qui s'ajoute à ceux déjà débloqués : tu choisis lequel jouer dans la fiche du champion."]]],
@@ -617,7 +621,7 @@ const RULE_UI=[
  ["Survie",[["sw","death","Défaite = mort","Le champion joué part au Mémorial."],["sw","mercy","Pitié du KDA","Une défaite avec kills + assists > morts ne tue pas."]]],
  ["Négligence",[["sw","neglect","Négligence","Un champion de l'équipe trop longtemps sans jouer finit par partir."],["st","neglectWarn","Badge d'alerte après","",1,30,1,"games"],["st","neglectDeath","Mort par abandon après","",2,40,1,"games"]]],
  ["Obéissance",[["sw","obey","Obéissance","Un champion joué trop de games d'affilée refuse la suivante. Il revient dès que tu joues quelqu'un d'autre."],["st","obeyMax","Indisponible à partir de","",2,20,1,"games"]]],
- ["Équipe et tirage",[["sw","team6","Équipe limitée à 6","Au-delà, les captures vont dans le PC."],["sw","teamOnly","Jouer seulement l'équipe","Un champion du PC ne compte pas."],["sw","dupe","Clause doublon","Jamais deux fois le même champion."],["sw","roleEnc","Rencontre dans le rôle joué","La roue tire dans le rôle de ta dernière victoire."],["sw","killAlert","Pop-up de capture en partie","À chaque kill d'un champion capturable : un pop-up « Capturé ! » ou « Dommage, capture ratée ! » dans l'appli, et une notification Windows."],["sw","sharedDupe","Doublon partagé en duo et groupe","Un champion possédé par un coéquipier lié ne peut pas sortir pour toi (starter, roue, kill)."]]],
+ ["Équipe et tirage",[["sw","team6","Équipe limitée à 6","Au-delà, les captures vont dans le PC."],["sw","teamOnly","Jouer seulement l'équipe","Un champion du PC ne compte pas."],["sw","dupe","Clause doublon","Jamais deux fois le même champion."],["sw","roleEnc","Rencontre dans le rôle joué","La roue tire dans le rôle de ta dernière victoire."],["sw","ownedOnly","Seulement tes champions débloqués","Starter, roue et captures ne proposent que les champions que tu possèdes (liste lue dans le client, mise à jour quand tu en débloques)."],["sw","ownedRot","Compter la rotation gratuite","Ajoute les champions gratuits de la semaine à ceux que tu possèdes."],["sw","killAlert","Pop-up de capture en partie","À chaque kill d'un champion capturable : un pop-up « Capturé ! » ou « Dommage, capture ratée ! » dans l'appli, et une notification Windows."],["sw","sharedDupe","Doublon partagé en duo et groupe","Un champion possédé par un coéquipier lié ne peut pas sortir pour toi (starter, roue, kill)."]]],
  ["Bonus de capture",[["sw","bounty","Prime du jour","Chaque jour, un champion légendaire : le tuer donne au moins 25 % de capture."],["sw","nemesis","Némésis","Un ennemi qui t'a battu 3 fois devient ta Némésis. Bats-le pour le capturer (ou gagner une relique s'il est déjà pris)."],["sw","redeem","Rédemption","Tuer 5 fois en partie un champion de ton Mémorial le ramène, au niveau 1."]]],
  ["Personnalité",[["sw","nick","Surnoms obligatoires","Chaque champion capturé reçoit un surnom, affiché partout."],["sw","natures","Natures","Chaque champion a une nature avec une petite contrainte (Timide, Fier, Glouton…)."],["sw","lore","Liens du lore","Deux champions liés par l'histoire dans l'équipe : +1 niveau par victoire et +5 % de capture."]]],
  ["Défis",[["sw","lastBreath","Dernier souffle","Quand il ne reste qu'un champion : plus d'obéissance et chaque victoire donne 2 niveaux."],["sw","tower","Défi de la tour","5 victoires d'affilée avec le même champion : une relique et 2 niveaux."],["sw","daycare","Pension","Un champion du PC en pension gagne 1 niveau toutes les 3 parties."],["sw","bet","Pari avant la game","Mise un champion du PC : victoire = un tirage, défaite = il meurt."]]],
@@ -637,8 +641,9 @@ const all=()=>base.concat(S.extra.map(n=>({n,r:["T","J","M","A","S"]})));
 const info=n=>all().find(c=>c.n===n)||{n,r:["M"]};
 const hue=n=>[...n].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7)%360;
 const IMGURL={},IMGOBJ={},ICOURL={},LDURL={};
+const STILE={};const tileOf=n=>STILE[n]||IMGURL[n]||ICOURL[n]||null;
 const bg=(n,pos)=>IMGURL[n]||ICOURL[n]?`background:#111 url(${IMGURL[n]||ICOURL[n]}) ${pos||"50% 30%"}/cover`:`background:linear-gradient(135deg,hsl(${hue(n)} 55% 38%),hsl(${(hue(n)+40)%360} 45% 14%))`;
-const av=(n,cls)=>`<div class="av ${cls||""}" style="${ICOURL[n]?`background:#111 url(${ICOURL[n]}) center/112%`:bg(n)}">${ICOURL[n]||IMGURL[n]?"":esc(n.replace(/[^A-Za-z]/g,"").slice(0,2).toUpperCase())}</div>`;
+const av=(n,cls)=>`<div class="av ${cls||""}" style="${STILE[n]?`background:#111 url(${STILE[n]}) 50% 22%/cover`:ICOURL[n]?`background:#111 url(${ICOURL[n]}) center/112%`:bg(n)}">${STILE[n]||ICOURL[n]||IMGURL[n]?"":esc(n.replace(/[^A-Za-z]/g,"").slice(0,2).toUpperCase())}</div>`;
 const save=()=>{S.savedAt=Date.now();try{slimSave()}catch(e){}const j=JSON.stringify(S);try{localStorage.setItem("nzlol",j)}catch(e){}$("io").value=j;cloudPush()};
 /* Sauvegarde en ligne : copie privée de la run et du Panthéon, liée au compte Claude */
 let cloud=null,cloudUid=null,cloudTimer=null,cloudLast="",cloudState="Connexion…",cloudAt=0;
@@ -826,7 +831,7 @@ async function v3Enemies(gg){if(!gg||!gg.gid||gg.en||!auth||!S.lcu)return;const 
 function v3Nemesis(gg){const msgs=[];if(!S.rules.nemesis||!gg||!gg.en||gg.nemDone||gg.place)return msgs;gg.nemDone=true;
  if(gg.r==="L")for(const e of gg.en){S.nem[e]=(S.nem[e]||0)+1;if(S.nem[e]>=3&&!S.rival.includes(e)){S.rival.push(e);msgs.push(e+" t'a battu 3 fois : c'est ta Némésis ! Bats-le pour le capturer.");addLog("Némésis : "+e)}}
  else for(const e of gg.en.filter(x=>S.rival.includes(x))){S.rival=S.rival.filter(x=>x!==e);S.nem[e]=0;
-  if(!owned(e)&&!v3MateOwned(e)){capture(e);(gg.caught=gg.caught||[]).push(e);adoptEnemyBuild(e,gg.gid).catch(()=>{});msgs.push("Némésis vaincue : "+e+" rejoint ta run !")}
+  if(!owned(e)&&!v3MateOwned(e)&&canGet(e)){capture(e);(gg.caught=gg.caught||[]).push(e);adoptEnemyBuild(e,gg.gid).catch(()=>{});msgs.push("Némésis vaincue : "+e+" rejoint ta run !")}
   else{if(S.team.includes(gg.c)||S.box.includes(gg.c))gainXP(gg.c,1,msgs);dropRelic("Némésis vaincue",msgs);msgs.push("Némésis "+e+" vaincue !")}}
  v3Ach(msgs);return msgs}
 async function v3Backfill(){if(!auth||!S.lcu||busy)return;let n=0;for(const g of S.games.slice().reverse()){if(n>=10)break;if(!g.gid||g.en)continue;n++;await v3Enemies(g)}if(n)render()}
@@ -855,7 +860,7 @@ const ACH=[
  ["a13","Quadra","Faire un quadrakill","run","Moyen",{c:60},()=>S.games.some(g=>g.d&&g.d.mk>=4)],
  ["a14","Intouchable","Gagner sans mourir avec au moins 10 kills + assists","run","Moyen",{c:70},()=>np_().some(g=>{const k=kdaOf(g);return g.r==="W"&&k&&k[1]===0&&k[0]+k[2]>=10})],
  ["a15","Revenant","Ramener un champion du Mémorial","run","Moyen",{c:50},()=>(S.revived||0)>=1],
- ["a16","Ça grimpe","Monter d'une division pendant la run","run","Moyen",{c:50},()=>S.startAlt!=null&&altOf(S.rank,0)>=S.startAlt+100],
+ ["a16","Ça grimpe","Monter d'une division pendant la run (run normale : 10 victoires)","run","Moyen",{c:50},()=>isNormal()?nWins()>=10:S.startAlt!=null&&altOf(S.rank,0)>=S.startAlt+100],
  ["a17","Ensemble","Gagner 5 parties en duo ou en groupe","run","Moyen",{c:70},()=>np_().filter(g=>g.r==="W"&&g.lk).length>=5],
  ["a18","Éclaireur","Voir 25 % des champions du Pokédex","carrière","Moyen",{c:60},()=>{const c=carGet();return new Set(c.seen.concat(S.seen||[],S.ever||[])).size>=base.length*.25}],
  ["a19","Collectionneur","10 champions capturés dans la run","run","Difficile",{c:100},()=>(S.ever||[]).length>=10],
@@ -863,10 +868,10 @@ const ACH=[
  ["a21","Niveau max","Un champion au niveau 10","run","Difficile",{relic:"rand"},()=>lvAny(10)],
  ["a22","Série de feu","6 victoires d'affilée","run","Difficile",{relic:"rand"},()=>maxRun(np_(),g=>g.r==="W")>=6],
  ["a23","Pentakill","Faire un pentakill","run","Difficile",{c:150},()=>S.games.some(g=>g.penta||(g.d&&g.d.mk>=5))],
- ["a24","Nouveau rang","Monter d'un rang entier pendant la run (ex. Fer → Bronze)","run","Difficile",{c:150},()=>S.startTier!=null&&TIERS.indexOf(String(S.rank).split(" ")[0])>S.startTier],
+ ["a24","Nouveau rang","Monter d'un rang entier pendant la run, ex. Fer → Bronze (run normale : 25 victoires)","run","Difficile",{c:150},()=>isNormal()?nWins()>=25:S.startTier!=null&&TIERS.indexOf(String(S.rank).split(" ")[0])>S.startTier],
  ["a25","Rempart","10 parties d'affilée sans perdre de champion","run","Difficile",{relic:"rand"},()=>maxRun(np_(),g=>!g.died)>=10],
  ["a26","Groupe soudé","Gagner une partie avec tout ton groupe (3 joueurs ou plus)","run","Difficile",{c:100},()=>np_().some(g=>g.r==="W"&&g.lk&&g.grp)],
- ["a27","Sommet","Atteindre l'objectif de rang de la run","run","Très difficile",{choice:1,carry:200},()=>S.started&&S.games.length>0&&altOf(S.rank,S.lp)>=goalAlt()],
+ ["a27","Sommet","Atteindre l'objectif de rang de la run","run","Très difficile",{choice:1,carry:200},()=>S.started&&S.games.length>0&&curAlt()>=goalAlt()],
  ["a28","Dernier debout","Gagner 3 parties alors qu'il ne te reste qu'un seul champion","run","Très difficile",{choice:1},()=>np_().filter(g=>g.lb&&g.r==="W").length>=3],
  ["a29","Sans tache","Finir une run (objectif atteint) sans aucune mort","carrière","Très difficile",{choice:1,carry:300,nextChoice:true},()=>false],
  ["a30","Maître du Pokédex","Capturer 50 % des champions, toutes runs confondues","carrière","Très difficile",{carry:300,title:"Maître du Pokédex"},()=>carGet().cap.length>=base.length*.5]];
@@ -951,7 +956,7 @@ function v3Carnet(){const s=v3Session();if(!s)return"";const G=s.G,W=G.filter(g=
  if(best)t.push(`${nick(best.c)} (${best.c}) a brillé avec un ${best.kda}${best.r==="W"?" et une victoire à la clé":", sans pouvoir éviter la défaite"}.`);
  if(caps.length)t.push(`Nouvelles recrues : ${caps.map(c=>nick(c)+(nick(c)!==c?" ("+c+")":"")).join(", ")} ${caps.length>1?"ont rejoint":"a rejoint"} l'aventure.`);
  if(deaths.length)t.push(`Le Mémorial s'agrandit : ${deaths.map(c=>nick(c)+(nick(c)!==c?" ("+c+")":"")).join(", ")} ${deaths.length>1?"sont tombés":"est tombé"} au combat. Repose en paix.`);else t.push("Aucune perte ce soir : toute l'équipe rentre au camp.");
- t.push(`L'expédition atteint ${S.rank}${S.lp?" "+S.lp+" LP":""}, à ${altOf(S.rank,S.lp)} m d'altitude. Objectif : ${S.goal}.`);
+ t.push(isNormal()?`L'expédition compte ${nWins()} victoires, à ${curAlt()} m d'altitude. Objectif : ${S.goalWins||50} victoires.`:`L'expédition atteint ${S.rank}${S.lp?" "+S.lp+" LP":""}, à ${curAlt()} m d'altitude. Objectif : ${S.goal}.`);
  if(S.team.length)t.push(`Équipe au repos : ${S.team.map(nick).join(", ")}.`);return t.join("\n")}
 function v3RecapExtras(){let b=$("rcV3");if(!b){b=document.createElement("div");b.id="rcV3";b.style.marginTop="12px";$("rcMsg").after(b)}const s=v3Session();if(!s){b.innerHTML="";return}
  const opened=S.chest[s.key];b.innerHTML=`<div class="sl">Carnet de bord</div><pre id="rcCarnet" style="white-space:pre-wrap;font:13px/1.5 var(--bf,inherit);background:#151112;border:1px solid #3a3133;border-radius:6px;padding:10px 12px;margin:6px 0 8px">${esc(v3Carnet())}</pre>
@@ -1014,7 +1019,7 @@ function addRunFromText(txt){let v=null;try{v=JSON.parse(txt);if(!v.rules)throw 
  const st=runsGet();v.slot=newSlot();v.savedAt=Date.now();st[v.slot]=JSON.stringify(v);runsSet(st);addLog("Run ajoutée à côté : "+(v.name||"Run"));render();
  modal("Run ajoutée","« "+runLabel(v)+" » est rangée à côté de ta run actuelle. Passe dessus quand tu veux, depuis l'Aventure ou Paramètres > Run.",[["Y passer maintenant","red",()=>switchRun(v.slot)],["Plus tard"]])}
 function archiveStored(id){const st=runsGet();let o=null;try{o=JSON.parse(st[id])}catch(e){}if(!o)return;
- modal("Archiver « "+(o.name||"Run")+" » ?","Elle part au Panthéon et quitte ta liste de runs.",[["Archiver","red",()=>{const keep=S;S=Object.assign(fresh(),o);S.rules=Object.assign({},DEF,o.rules);try{archiveRun(altOf(S.rank,S.lp)>=goalAlt()?"victoire":"abandon")}catch(e){}S=keep;delete st[id];runsSet(st);render()}],["Annuler"]])}
+ modal("Archiver « "+(o.name||"Run")+" » ?","Elle part au Panthéon et quitte ta liste de runs.",[["Archiver","red",()=>{const keep=S;S=Object.assign(fresh(),o);S.rules=Object.assign({},DEF,o.rules);try{archiveRun(curAlt()>=goalAlt()?"victoire":"abandon")}catch(e){}S=keep;delete st[id];runsSet(st);render()}],["Annuler"]])}
 function renderRuns(){const el=$("runsBox");if(!el)return;const st=runsGet(),ids=Object.keys(st);
  el.innerHTML=`<div class="rw"><span class="lb">Run active<small>Les parties importées du client vont dans cette run. Change de run entre deux parties, jamais pendant.</small></span><b>${esc(runLabel(S))}</b></div>`+
  ids.map(id=>{let o={};try{o=JSON.parse(st[id])}catch(e){}return `<div class="rw"><span class="lb">${esc(o.name||"Run")}<small>${esc(runLabel(o))}</small></span><span class="row"><button class="btn red" data-runsw="${id}">Jouer cette run</button><button class="btn" data-runar="${id}">Archiver</button></span></div>`}).join("")+
@@ -1041,8 +1046,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   $("updCheck").onclick=async()=>{$("updInfo").textContent="Vérification…";try{const r=await nuzUpdate.check();if(!r.ready&&!r.needShell&&!r.err)$("updInfo").textContent="Version "+r.page+" · tu as la dernière version";else info()}catch(e){$("updInfo").textContent="Échec : "+e.message}}}})();
 
 /* ---------- Quoi de neuf ---------- */
-const APPVER="3.2.6";
-const CHANGES=[["3.2.6",["Interface remise au propre, mêmes couleurs : chiffres clés sous la montagne, tableau de run en tuiles, PC lisible, cartes d'équipe alignées, Journal avec le titre en haut et la saisie sur une ligne."]],["3.2.5",["Bouton « Voir les nouveautés » dans Paramètres > Gestion, pour relire la liste des changements.","Première mise à jour automatique de test sur Windows : si tu lis ceci, elle a marché !"]],["3.2.4",["Mises à jour automatiques réparées pour Windows : la nouvelle version est gardée compressée et affichée directement, sans fichier bloqué par Windows."]],["3.2.3",["Cette fenêtre « Quoi de neuf », affichée une fois après chaque mise à jour.","Démarrage plus rapide : les images et les données du jeu déjà enregistrées s'affichent sans attendre le client LoL.","Sauvegarde plus légère sur les longues runs (vieux détails de parties résumés).","Guide : section sur les builds par champion et l'ordre des compétences."]],
+const APPVER="3.2.7";
+const CHANGES=[["3.2.7",["Roues : le champion tiré s'affiche avec son skin. Un ennemi capturé (placement ou kill) garde le skin qu'il portait contre toi.","La roue de placement tourne un peu plus lentement.","Les tirages (starter, roue, placement, capture sur kill) se limitent à tes champions débloqués, lus dans ton client. Un champion que tu débloques est ajouté tout seul.","Le chemin des parties et les avatars montrent l'image du skin de ton champion, centrée sur son visage.","Run en parties normales : choisis « Normale » au début de la run ou dans Paramètres > Run. La draft non classée et la partie rapide sont importées, et la montagne avance avec tes victoires jusqu'à l'objectif que tu fixes.","La partie rapide est aussi ajoutée à « Toute la Faille »."]],["3.2.6",["Interface remise au propre, mêmes couleurs : chiffres clés sous la montagne, tableau de run en tuiles, PC lisible, cartes d'équipe alignées, Journal avec le titre en haut et la saisie sur une ligne."]],["3.2.5",["Bouton « Voir les nouveautés » dans Paramètres > Gestion, pour relire la liste des changements.","Première mise à jour automatique de test sur Windows : si tu lis ceci, elle a marché !"]],["3.2.4",["Mises à jour automatiques réparées pour Windows : la nouvelle version est gardée compressée et affichée directement, sans fichier bloqué par Windows."]],["3.2.3",["Cette fenêtre « Quoi de neuf », affichée une fois après chaque mise à jour.","Démarrage plus rapide : les images et les données du jeu déjà enregistrées s'affichent sans attendre le client LoL.","Sauvegarde plus légère sur les longues runs (vieux détails de parties résumés).","Guide : section sur les builds par champion et l'ordre des compétences."]],
  ["3.2.2",["Les mises à jour s'installent sans relancer l'appli, avec retour automatique à la version précédente en cas de problème."]],
  ["3.2.1",["Builds adaptés à chaque champion, avec 4 nouveaux builds (ADC Trinity, Juggernaut, Mage de combat, Tank AP).","Ordre des compétences habituel de chaque champion.","Capture sur kill à 5 % dans toutes les parties, placements compris.","Pop-up « Capturé ! » ou « Dommage, capture ratée ! » en partie."]]];
 const cmpVer=(a,b)=>{const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
@@ -1057,9 +1062,21 @@ setTimeout(whatsNew,2500);
 (function(){const g=$("io")&&$("io").closest(".grp");if(!g||$("wnBtn"))return;const d=document.createElement("div");d.className="rw";d.style.marginTop="14px";d.innerHTML=`<span class="lb">Nouveautés<small>Version ${APPVER} de la page</small></span><button class="btn" id="wnBtn">Voir les nouveautés</button>`;g.append(d);$("wnBtn").onclick=()=>showChanges(CHANGES.slice(0,4))})();
 /* ---------- Sauvegarde plus légère ---------- */
 function slimSave(){const G=S.games||[];for(let i=0;i<G.length-80;i++){const d=G[i].d;if(d&&d.items){delete d.items;delete d.perks;delete d.styles;delete d.spells}}
- if(S.started){const keep=new Set((S.ever||[]).concat(S.team,S.box,S.dead.map(d=>d.n),S.starterOpts||[],S.pending?[S.pending]:[]));
+ if(S.started){const keep=new Set((S.ever||[]).concat(S.team,S.box,S.dead.map(d=>d.n),S.starterOpts||[],S.pending?[S.pending]:[],typeof wheelItems!=="undefined"?wheelItems:[]));
   for(const k of Object.keys(S.skins||{}))if(!keep.has(k))delete S.skins[k];for(const k of Object.keys(S.builds||{}))if(!keep.has(k))delete S.builds[k]}}
-function v3Render(){v3Init();if(!S.slot)S.slot=newSlot();renderRuns();v3Dash();v3Matchups();specPush(false);if(S.specCode&&$("specInfo"))$("specInfo").textContent="Ton code spectateur : "+S.specCode+" · à donner à tes amis.";setTimeout(v3Prompts,400)}
+/* ---------- Champions débloqués (lus dans le client) ---------- */
+let OWNED=null,ROT=null,ownedAt=0;try{const c=JSON.parse(localStorage.getItem("nzlolOwned")||"null");if(c&&c.o){OWNED=new Set(c.o);ROT=new Set(c.r||[])}}catch(e){}
+const canGet=n=>{if(!S||!S.rules.ownedOnly||!OWNED||!OWNED.size)return true;return OWNED.has(n)||(S.rules.ownedRot&&ROT&&ROT.has(n))};
+async function loadOwned(force){if(!auth||(!force&&Date.now()-ownedAt<60000))return;ownedAt=Date.now();
+ const L=await lcu("/lol-champions/v1/owned-champions-minimal").catch(()=>null);if(!Array.isArray(L)||!L.length)return;
+ const o=[],r=[];for(const c of L){const nm=champName(c.id);if(!nm)continue;const w=c.ownership||{};if(w.owned||w.xboxGPReward||w.loyaltyReward||(w.rental&&w.rental.rented))o.push(nm);else if(c.freeToPlay)r.push(nm)}
+ const before=OWNED?OWNED.size:0;OWNED=new Set(o);ROT=new Set(r);try{localStorage.setItem("nzlolOwned",JSON.stringify({o,r,t:Date.now()}))}catch(e){}
+ if(before&&o.length>before){const n=o.length-before;addLog(n+" nouveau(x) champion(s) débloqué(s) : il(s) peu(ven)t maintenant sortir sur la roue");v3Toast(n>1?n+" nouveaux champions débloqués, ajoutés aux tirages":"Nouveau champion débloqué, ajouté aux tirages")}
+ render()}
+setInterval(()=>{loadOwned(false).catch(()=>{})},30000);
+(function(){const g=$("riotId")&&$("riotId").closest(".grp");if(!g)return;const d=document.createElement("div");d.className="rw";d.innerHTML=`<span class="lb">Champions débloqués<small>Lus dans ton client. Les tirages se limitent à eux (Règles de jeu).</small></span><span class="row"><b class="cd" id="ownedN" style="font-size:18px">—</b><button class="btn" id="ownedR">Actualiser</button></span>`;g.append(d);$("ownedR").onclick=()=>loadOwned(true)})();
+function ownedInfo(){const e=$("ownedN");if(e)e.textContent=OWNED&&OWNED.size?OWNED.size+" / "+all().length+(S.rules.ownedRot&&ROT&&ROT.size?" (+"+ROT.size+" en rotation)":""):"—"}
+function v3Render(){ownedInfo();v3Init();try{rtSync()}catch(e){}if(!S.slot)S.slot=newSlot();renderRuns();v3Dash();v3Matchups();specPush(false);if(S.specCode&&$("specInfo"))$("specInfo").textContent="Ton code spectateur : "+S.specCode+" · à donner à tes amis.";setTimeout(v3Prompts,400)}
 
 /* ---------- Onglets ---------- */
 $("tabs").innerHTML=TABS.map(([k,l])=>`<a href="#${k}" data-t="${k}">${l}</a>`).join("");
@@ -1079,7 +1096,7 @@ function render(){
  $("pips").innerHTML=inPlace()?Array.from({length:S.rules.placeCount},(_,i)=>`<div class="pip ${i<S.placed?"f":""}" style="${i<S.placed?"background:#5b8cff":""}"></div>`).join(""):S.rules.winCatch?Array.from({length:N},(_,i)=>`<div class="pip ${i<S.round?"f":""}"></div>`).join(""):"";
  $("roundTxt").textContent=inPlace()?"Joue n'importe quel champion, sans risque de mort. À la fin de la partie, une roue tire un des ennemis que tu as tués et il rejoint ta run.":!S.started?"Choisis ton starter parmi les trois cartes ci-dessus.":S.tokens>0?S.tokens+" rencontre(s) à lancer sur la roue.":!S.rules.winCatch?"Rounds désactivés : chaque victoire donne une rencontre.":nextIsCap()?"Ta prochaine partie est une game de capture : gagne-la pour lancer la roue.":"Encore "+(N-S.round)+" victoire(s) avant la game de capture.";
  $("goRoll").style.display=(S.started&&S.tokens>0)?"inline-flex":"none";
- $("kpis").innerHTML=[[S.team.length+S.box.length,"Vivants"],[S.dead.length,"Morts"],[W+" / "+L,"V / D"],[S.rank+(S.lp?" "+S.lp:""),"Rang · obj. "+S.goal]].map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+ $("kpis").innerHTML=[[S.team.length+S.box.length,"Vivants"],[S.dead.length,"Morts"],[W+" / "+L,"V / D"],isNormal()?[nWins()+" / "+(S.goalWins||50),"Victoires · objectif"]:[S.rank+(S.lp?" "+S.lp:""),"Rang · obj. "+S.goal]].map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
  // équipe
  const max=S.rules.team6?6:Math.max(6,S.team.length);
  $("teamCount").textContent=S.team.length+" / "+(S.rules.team6?6:"∞");
@@ -1123,7 +1140,7 @@ function render(){
  [...$("diffSeg").children].forEach(b=>b.classList.toggle("on",b.dataset.v===S.diff));
  v3Render();$("modeInfo").textContent=isLinked()?(S.mode==="groupe"?"Groupe":"Duo")+" · code "+S.duo.code+(matesOf().length?" · avec "+matesOf().join(", "):""):"Solo · tape un code et un ou plusieurs Riot ID pour lier cette run";[...$("rqSeg").children].forEach(b=>b.classList.toggle("on",b.dataset.v===(S.rankQ||"solo")));if(sheetN&&!$("sheet").hidden){const y=$("sheet").scrollTop;$("shb").innerHTML=sheetHtml(sheetN);$("sheet").scrollTop=y}save();
  if(S.started&&!S.team.length&&!S.box.length&&!S.pending&&S.games.length&&!S.archived){archiveRun("game over");save();modal("Game over","Tous tes champions sont tombés. "+S.games.length+" parties, "+W+" victoires, rang final "+S.rank+". La run est archivée au Panthéon.",[["Nouvelle run","red",()=>{snap();S=fresh();render()}],["Voir le Panthéon","",()=>location.hash="#pantheon"]])}
- else if(S.started&&!S.archived&&!S.goalDone&&S.games.length&&altOf(S.rank,S.lp)>=goalAlt()){S.goalDone=true;save();modal("Objectif atteint !","Tu as atteint "+S.goal+" ! Tu peux archiver la run au Panthéon, ou continuer à grimper.",[["Archiver la run","red",()=>{archiveRun("victoire");snap();S=fresh();render();location.hash="#pantheon"}],["Continuer"]])}
+ else if(S.started&&!S.archived&&!S.goalDone&&S.games.length&&curAlt()>=goalAlt()){S.goalDone=true;save();modal("Objectif atteint !","Tu as atteint "+(isNormal()?(S.goalWins||50)+" victoires":S.goal)+" ! Tu peux archiver la run au Panthéon, ou continuer à grimper.",[["Archiver la run","red",()=>{archiveRun("victoire");snap();S=fresh();render();location.hash="#pantheon"}],["Continuer"]])}
 }
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?"à l'instant":m<60?"il y a "+m+" min":m<1440?"il y a "+Math.round(m/60)+" h":"il y a "+Math.round(m/1440)+" j"};
 function renderEvent(){const e=evNow();$("evCard").hidden=!e;if(!e)return;$("evT").textContent=e.t;$("evD").textContent=e.d;
@@ -1147,7 +1164,7 @@ function renderDuo(){const on=isLinked();$("duoPanel").hidden=!on;if(!on)return;
  const wait=matesOf().filter(w=>!mateSnaps.some(m=>m.riot&&(strip(m.riot)===strip(w)||strip(String(m.riot).split("#")[0])===strip(w.split("#")[0])))).map(w=>w.split("#")[0]);
  $("duoBody").innerHTML=mateSnaps.map((m,i)=>`<div class="gmate"><div class="gmh"><i style="background:${MCOL[i]}"></i><b>${esc(String(m.riot||"Joueur").split("#")[0])}</b><span class="muted">${m.inGame?"En game":"Vu "+esc(ago(m.t))}</span></div>${snapHtml(m)}</div>`).join("")
   +(wait.length?`<p class="muted" style="margin:${mateSnaps.length?"12px":"0"} 0 0">En attente de ${esc(wait.join(", "))} · envoie le code <b>${esc(S.duo.code)}</b> : chacun le tape dans son appli (Paramètres > Run, ou au début de sa run).</p>`:"")}
-function duoSnapshot(){return{own:S.team.concat(S.box,S.dead.map(d=>d.n)),riot:(S.lcu&&S.lcu.name)||"",run:S.name||"",rank:S.rank||"Non classé",alt:altOf(S.rank,S.lp),games:S.games.length,team:S.team.slice(0,6),dead:S.dead.map(d=>d.n).slice(-30),inGame:!!inGame,round:S.round,t:Date.now()}}
+function duoSnapshot(){return{own:S.team.concat(S.box,S.dead.map(d=>d.n)),riot:(S.lcu&&S.lcu.name)||"",run:S.name||"",rank:S.rank||"Non classé",alt:curAlt(),games:S.games.length,team:S.team.slice(0,6),dead:S.dead.map(d=>d.n).slice(-30),inGame:!!inGame,round:S.round,t:Date.now()}}
 function duoPush(){if(!duoDb||!duoUid||!isLinked())return;clearTimeout(duoTimer);duoTimer=setTimeout(async()=>{const o=duoSnapshot(),k=JSON.stringify(Object.assign({},o,{t:0}));if(k===lastDuoWrite)return;
  try{await duoDb.doc("duos/"+S.duo.code+"/players/"+duoUid).set(o);lastDuoWrite=k;duoErr=""}catch(e){duoErr=e&&e.code==="invalid_argument"?"Liaison en lecture seule":"Liaison indisponible";renderDuo()}},3000)}
 async function duoConnect(){if(!isLinked())return;
@@ -1174,7 +1191,7 @@ const HALL_KEY="nzlolHall";
 const hallGet=()=>{try{return JSON.parse(localStorage.getItem(HALL_KEY))||[]}catch(e){return[]}};
 function runSummary(result){const W=S.games.filter(g=>g.r==="W").length;let best=null,bv=-1;
  S.games.forEach(g=>{const m=(g.kda||"").match(/(\d+)\D+(\d+)\D+(\d+)/);if(m){const v=(+m[1]+ +m[3])/Math.max(1,+m[2]);if(v>bv){bv=v;best={n:g.c,kda:m[1]+"/"+m[2]+"/"+m[3]}}}});
- return{id:Date.now(),name:S.name,mode:S.mode||"solo",diff:S.diff||"normal",result,start:(S.games[0]&&S.games[0].t)||(S.log&&S.log[0]&&S.log[0].t)||Date.now(),end:Date.now(),rank:S.rank,lp:S.lp,goal:S.goal,alt:altOf(S.rank,S.lp),
+ return{id:Date.now(),name:S.name,mode:S.mode||"solo",diff:S.diff||"normal",result,start:(S.games[0]&&S.games[0].t)||(S.log&&S.log[0]&&S.log[0].t)||Date.now(),end:Date.now(),rank:S.rank,lp:S.lp,goal:S.goal,alt:curAlt(),
   games:S.games.length,W,L:S.games.length-W,caps:(S.ever||[]).length,team:S.team.concat(S.box).slice(0,12),dead:S.dead.map(d=>({n:d.n,why:d.why})).slice(-40),best,relics:(S.relics||[]).length,playT:playSec(),ach:Object.keys(S.ach||{}).length}}
 function archiveRun(result){if(S.archived)return;v3OnArchive(result);const h=hallGet();h.unshift(runSummary(result));try{localStorage.setItem(HALL_KEY,JSON.stringify(h.slice(0,60)))}catch(e){}S.archived=true;addLog("Run archivée au Panthéon");cloudLast=""}
 function renderHall(){v3Hall();const h=hallGet();$("hallStat").textContent=h.length?h.length+" run(s) archivée(s) · "+h.filter(x=>x.result==="victoire").length+" objectif(s) atteint(s)":"";
@@ -1183,9 +1200,9 @@ function renderHall(){v3Hall();const h=hallGet();$("hallStat").textContent=h.len
   <div class="k"><div><b>${r.games}</b><span>parties</span></div><div><b>${r.W}–${r.L}</b><span>V–D</span></div><div><b>${r.caps}</b><span>captures</span></div><div><b>${r.dead.length}</b><span>morts</span></div><div><b>${r.alt} m</b><span>altitude</span></div><div><b>${r.best?esc(r.best.kda):"—"}</b><span>meilleur KDA${r.best?" · "+esc(r.best.n):""}</span></div></div>
   <div class="sl">Équipe finale</div><div class="tm">${r.team.map(n=>av(String(n))).join("")||'<span class="muted">aucune</span>'}</div>
   ${r.dead.length?`<div class="sl" style="margin-top:8px">Mémorial</div><div class="tm">${r.dead.map(d=>`<span title="${esc(d.n+" · "+(d.why||""))}">${av(String(d.n),"x")}</span>`).join("")}</div>`:""}</div>`).join(""):`<div class="panel empty-t">Aucune run archivée. Une run est archivée quand tu atteins ton objectif, au game over, ou avec le bouton ci-dessus.</div>`}
-$("endRun").onclick=()=>modal("Terminer la run ?","Elle sera archivée au Panthéon et une nouvelle run commencera.",[["Terminer","red",()=>{archiveRun(altOf(S.rank,S.lp)>=goalAlt()?"victoire":"abandon");snap();S=fresh();wheelItems=[];render();location.hash="#aventure"}],["Annuler"]]);
+$("endRun").onclick=()=>modal("Terminer la run ?","Elle sera archivée au Panthéon et une nouvelle run commencera.",[["Terminer","red",()=>{archiveRun(curAlt()>=goalAlt()?"victoire":"abandon");snap();S=fresh();wheelItems=[];render();location.hash="#aventure"}],["Annuler"]]);
 function sessionData(){const g=S.games;if(!g.length)return null;let i=g.length-1;while(i>0&&g[i].t&&g[i-1].t&&g[i].t-g[i-1].t<3*3600e3)i--;
- const G=g.slice(i),t0=G[0].t||Date.now(),W=G.filter(x=>x.r==="W").length,alt0=i>0&&g[i-1].alt!=null?g[i-1].alt:(G[0].alt!=null?G[0].alt-(G[0].lp||0):null),alt1=altOf(S.rank,S.lp);
+ const G=g.slice(i),t0=G[0].t||Date.now(),W=G.filter(x=>x.r==="W").length,alt0=i>0&&g[i-1].alt!=null?g[i-1].alt:(G[0].alt!=null?G[0].alt-(G[0].lp||0):null),alt1=curAlt();
  const caps=(S.log||[]).filter(l=>l.t>=t0&&/rejoint ta run/.test(l.x)).map(l=>l.x.replace(" rejoint ta run","")),deaths=S.dead.filter(d=>d.t&&d.t>=t0).map(d=>d.n);
  let best=null,bv=-1;G.forEach(x=>{const m=(x.kda||"").match(/(\d+)\D+(\d+)\D+(\d+)/);if(m){const v=(+m[1]+ +m[3])/Math.max(1,+m[2]);if(v>bv){bv=v;best={n:x.c,kda:m[1]+"/"+m[2]+"/"+m[3]}}}});
  const cnt={};G.forEach(x=>cnt[x.c]=(cnt[x.c]||0)+1);const mvp=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
@@ -1239,6 +1256,8 @@ function guideSections(){const r=S.rules,v=x=>`<span class="v">${esc(String(x))}
  ["contraintes2","Blessures et ban tournant","16",`<ul><li><b>Blessures</b> (${on(r.injuries)}) : une défaite serrée (kills + assists ≥ morts) blesse le champion pendant 2 parties au lieu de le tuer. S'il perd encore en étant blessé, il meurt.</li><li><b>Ban tournant</b> (${on(r.ban)}) : toutes les ${v(r.banEvery)} parties, un champion de l'équipe tiré au hasard est banni pendant ${v(r.banLen)} parties.</li><li>Un champion indisponible (blessé, banni, qui boude ou Timide) apparaît sur sa carte et dans l'Aventure ; s'il joue quand même, l'appli te prévient.</li></ul>`],
  ["pieces","Pièces et boutique","17",`<p>${r.coins?`Gains : victoire ${v(10)}, défaite ${v(3)}, ${v(1)} par kill, ${v("+15")} pour une game de capture gagnée. Les pièces repartent à zéro à chaque run.`:"Pièces désactivées."}</p>${r.coins?`<ul>${Object.values(SHOP).map(x=>`<li><b>${esc(x.t)}</b> : ${x.p} pièces</li>`).join("")}<li>Chaque achat fait monter le prix de cet article de 25 % jusqu'à la fin de la run.</li><li><b>Coffre de session</b> : dans le Récap de session, ouvre un coffre une fois par session (pièces, niveau ou relique selon ta soirée).</li></ul>`:""}`],
  ["succes","Succès","18",`<p>${r.ach?`${ACH.length} succès à débloquer, avec pièces ou reliques en récompense : la liste complète est dans le <b>Panthéon</b>. Les succès de run se regagnent à chaque run ; ceux de carrière une seule fois. Certaines récompenses arrivent au début de la run suivante.`:"Succès désactivés."}</p>`],
+ ["debloques","Champions débloqués","19c",`<p>${r.ownedOnly?"Le starter, la roue, la roue de placement, la Némésis et la capture sur kill ne proposent que <b>les champions que tu possèdes</b>, lus dans ton client. Quand tu en débloques un nouveau, il est ajouté aux tirages tout seul.":"Désactivé : tous les champions peuvent sortir, même ceux que tu ne possèdes pas."}${r.ownedRot?" La rotation gratuite de la semaine compte aussi.":""} Un ennemi tué que tu ne possèdes pas n'est pas capturable.</p>`],
+ ["normale","Run en parties normales","19b",`<p>Au début de la run (ou dans Paramètres > Run), choisis <b>Normale</b> pour jouer en draft non classée et en partie rapide : ces parties sont importées automatiquement. La montagne avance alors de 20 m par victoire au lieu de suivre ton rang, et l'objectif devient un nombre de victoires (${v((S.goalWins||50)+" victoires")} pour cette run). Toutes les autres règles restent les mêmes. Les succès liés au rang deviennent des paliers : 10 victoires et 25 victoires.</p>`],
  ["partage","Partage et suivi","19",`<ul><li><b>Code de règles</b> : Paramètres > Run, copie ton code (NZR-…) pour qu'un ami lance une run avec les mêmes règles.</li><li><b>Lien spectateur</b> : crée ton code (VU-…) ; tes amis le tapent dans leur appli (Paramètres > Run > Regarder) pour suivre ta run en direct.</li><li><b>Chrono de run</b> : temps de jeu depuis le starter, dans l'Aventure ; le meilleur temps est gardé au Panthéon.</li><li><b>Bilan des matchups</b> : dans le Journal, les ennemis contre lesquels tu gagnes ou perds le plus.</li><li><b>Carnet de bord</b> : un petit récit de la session dans le Récap, à copier pour Discord.</li></ul>`],
  ["appli","L'appli connectée","20",`<ul><li>Lance League of Legends : l'appli se connecte toute seule à ton client (Paramètres > Compte LoL). Aucun mot de passe demandé.</li><li>Ensuite tout est automatique : parties importées, rang, file d'attente, kills en direct, illustrations, objets et runes.</li><li><b>Pause</b> : les games jouées en pause ne comptent pas. <b>Remakes</b> ignorés.</li><li>Un souci ? Paramètres > <b>Diagnostic</b>, puis copie le rapport.</li></ul>`],
  ["suivi","Suivre ta run","21",`<ul><li><b>Journal</b> : courbe d'altitude, chemin des parties et saisie manuelle.</li><li><b>Pokédex</b> : tous les champions, capturés, morts ou croisés.</li><li><b>Panthéon</b> : tes runs terminées.</li><li><b>Récap de session</b> : une carte à partager à la fin de la soirée.</li></ul>`]]}
@@ -1302,7 +1321,7 @@ function renderHist(){const all=S.games.map((g,i)=>Object.assign({i},g)).reverse
  if(D&&auth&&location.hash==="#journal"){const need=L.slice(0,40).filter(g=>g.d);need.forEach(g=>{g.d.items.forEach(id=>{if(id&&!ITEMREQ.has(id)){ITEMREQ.add(id);imgQ.push("¤"+id)}});[g.d.perks[0],g.d.styles[1]].forEach(id=>{if(id&&!PERKREQ.has(id)){PERKREQ.add(id);imgQ.push("†"+id)}});g.d.spells.forEach(id=>{if(!SUMREQ.has(id)){SUMREQ.add(id);imgQ.push("¥"+id)}})});pumpImg()}}
 function renderRoute(){drawLP();
  const n=S.games.length,ini=s=>esc(String(s).replace(/[^A-Za-z]/g,"").slice(0,3).toUpperCase());
- let h=S.games.map((g,i)=>`<div class="node"><div class="st ${g.r==="W"?"w":"l"} ${g.cap?"cap":""} ${g.place?"pl":""}" title="${esc(g.c)}"><span>${ini(g.c)}</span></div><div class="nl"><b>${i+1}. ${esc(g.c)}</b>${g.died?" ☠":""}</div>${(g.caught||[]).map(c=>`<div class="caught">+${esc(c)}</div>`).join("")}</div>`).join("");
+ let h=S.games.map((g,i)=>`<div class="node"><div class="st ${g.r==="W"?"w":"l"} ${g.cap?"cap":""} ${g.place?"pl":""} ${tileOf(g.c)?"img":""}" title="${esc(g.c)}">${tileOf(g.c)?`<i class="sti" style="background-image:url(${tileOf(g.c)})"></i>`:`<span>${ini(g.c)}</span>`}</div><div class="nl"><b>${i+1}. ${esc(g.c)}</b>${g.died?" ☠":""}</div>${(g.caught||[]).map(c=>`<div class="caught">+${esc(c)}</div>`).join("")}</div>`).join("");
  const fut=[];
  if(inPlace())for(let k=S.placed;k<S.rules.placeCount;k++)fut.push("pl");
  if(S.rules.winCatch){for(let k=inPlace()?0:S.round;k<S.rules.winsPerRound;k++)fut.push("win");fut.push("cap")}
@@ -1354,19 +1373,21 @@ $("gameForm").onsubmit=e=>{
  if(S.paused){modal("Run en pause","Les parties jouées pendant la pause ne comptent pas. Reprends la run pour enregistrer une partie.",[["OK","red"]]);return}
  snap();const r=$("gRes").querySelector(".on").dataset.v,kda=$("gKda").value.trim(),lp=parseInt($("gLp").value)||0;
  const enemies=[],kills=[];[...$("gEn").children].forEach(row=>{const v=row.querySelector("select").value;if(v){enemies.push(v);if(row.querySelector("input").checked)kills.push(v)}});
- const o=applyGame(c,r,$("gRole").value,kda,lp);if(S.games.length)S.games[S.games.length-1].alt=altOf(S.rank,S.lp);
+ const o=applyGame(c,r,$("gRole").value,kda,lp);if(S.games.length)S.games[S.games.length-1].alt=curAlt();
  $("gKda").value=$("gLp").value="";render();
  $("gEn").innerHTML="";render();
  if(o.place){const idx=S.games.length-1;placeSpin({enemies,kills,idx},()=>{if(o.msgs.length)modal("Placements",o.msgs.join("\n"),[["OK","red"]])});return}
  const lines=(o.died?[c+" est tombé. Il rejoint le Mémorial."]:[]).concat(o.msgs);
  if(lines.length)modal(o.died?"☠ "+c:"Partie enregistrée",lines.join("\n"),[["Continuer","red"]]);
 };
-function pool(role){const taken=new Set(S.team.concat(S.box,S.dead.map(d=>d.n)));return all().filter(c=>(!S.rules.dupe||(!taken.has(c.n)&&!v3MateOwned(c.n)))&&(!role||c.r.includes(role))).map(c=>c.n)}
+function pool(role){const taken=new Set(S.team.concat(S.box,S.dead.map(d=>d.n)));return all().filter(c=>canGet(c.n)&&(!S.rules.dupe||(!taken.has(c.n)&&!v3MateOwned(c.n)))&&(!role||c.r.includes(role))).map(c=>c.n)}
 /* ---------- Montagne 3D : l'altitude suit le rang ---------- */
 const ROMAN={IV:0,III:1,II:2,I:3};
 function altOf(rank,lp){const [t,d]=String(rank||"").split(" ");const i=TIERS.indexOf(t)-1;if(i<0)return 0;
  if(i>=7)return 100+7*400+Math.max(0,lp||0);return 100+i*400+(ROMAN[d]!=null?ROMAN[d]:0)*100+Math.min(100,Math.max(0,lp||0))}
-const goalAlt=()=>{const i=TIERS.indexOf(S.goal)-1;return Math.max(400,100+Math.max(0,i)*400)};
+const NQ="400,430,480,490",isNormal=()=>S&&S.runType==="normal",nWins=()=>S.games.filter(g=>g.r==="W").length;
+const curAlt=()=>isNormal()?nWins()*20:altOf(S.rank,S.lp);
+const goalAlt=()=>{if(isNormal())return Math.max(200,(S.goalWins||50)*20);const i=TIERS.indexOf(S.goal)-1;return Math.max(400,100+Math.max(0,i)*400)};
 function weather(){if(S.paused)return"brouillard";const g=S.games.slice(-3);const l=g.length&&g[g.length-1].r==="L",l2=g.length>1&&g[g.length-2].r==="L";
  if(l&&l2)return"orage";if(l)return"pluie";if(g.length===3&&g.every(x=>x.r==="W"))return"grand soleil";return"clair"}
 const SKY={"clair":["#6fa9e0","#d6e6ee",1],"grand soleil":["#4f9be8","#f3dfb0",1.15],"pluie":["#5d6873","#9aa3aa",.7],"orage":["#262b34","#4f5561",.45],"brouillard":["#9aa3a8","#c9cdcf",.8]};
@@ -1438,14 +1459,14 @@ function initMountain(){
 function mtnResize(){if(!M||M.dead)return;const el=$("scene"),W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;M.ren.setSize(W,H,false);M.cam.aspect=W/H;
  const far=W<640;M.cam.fov=far?58:42;M.cam.updateProjectionMatrix();M.camBase=far?[-40,100,260]:[-75,88,228]}
 function updateMountain(){
- const alt=altOf(S.rank,S.lp),gA=goalAlt(),f=Math.min(1,alt/gA),w=weather();
- $("scRun").textContent=(S.name||"Run")+" · classé";$("scRank").textContent=S.rank||"Non classé";$("scAlt").textContent="Alt. "+alt+" m";
+ const alt=curAlt(),gA=goalAlt(),f=Math.min(1,alt/gA),w=weather();
+ $("scRun").textContent=(S.name||"Run")+(isNormal()?" · normale":" · classé");$("scRank").textContent=isNormal()?nWins()+" victoire"+(nWins()>1?"s":""):(S.rank||"Non classé");$("scAlt").textContent="Alt. "+alt+" m";
  $("meteo").textContent="Météo · "+w;
  // jauge : un palier par division IV de chaque rang jusqu'à l'objectif
- const gi=Math.max(1,TIERS.indexOf(S.goal)),ticks=[["Non classé",0]];for(let i=1;i<=gi;i++)ticks.push([TIERS[i]+(i<8?" IV":""),100+(i-1)*400]);
+ const gi=Math.max(1,TIERS.indexOf(S.goal)),ticks=[[isNormal()?"Départ":"Non classé",0]];if(isNormal()){const gw=S.goalWins||50,st=gw<=30?5:10;for(let k=st;k<gw;k+=st)ticks.push([k+" victoires",k*20]);ticks.push(["Objectif · "+gw+" victoires",gw*20])}else for(let i=1;i<=gi;i++)ticks.push([TIERS[i]+(i<8?" IV":""),100+(i-1)*400]);
  const g=$("gauge");if(g){const top=104,bot=14,H=g.clientHeight||400,y=a=>top+(1-Math.min(1,a/gA))*(H-top-bot);
   const step=Math.max(1,Math.ceil(ticks.length/7));
-  g.innerHTML=ticks.filter((t,i)=>i%step===0||i===ticks.length-1).map(([l,a])=>`<div class="gt" style="top:${y(a)}px">${esc(l)}<small>${a} m</small></div>`).join("")+`<div class="ghere" style="top:${y(alt)}px">Vous êtes ici<small>${esc(S.rank||"Non classé")} · ${alt} m</small></div>`}
+  g.innerHTML=ticks.filter((t,i)=>i%step===0||i===ticks.length-1).map(([l,a])=>`<div class="gt" style="top:${y(a)}px">${esc(l)}<small>${a} m</small></div>`).join("")+`<div class="ghere" style="top:${y(alt)}px">Vous êtes ici<small>${esc(isNormal()?nWins()+" victoires":(S.rank||"Non classé"))} · ${alt} m</small></div>`}
  if(!M||M.dead)return;M.f=f;M.w=w;
  // anneaux : prochaines games de capture, ~20 m par victoire
  const per=20/gA;let left=inPlace()?S.rules.placeCount-S.placed:S.rules.winCatch?Math.max(0,S.rules.winsPerRound-S.round):99;
@@ -1479,27 +1500,40 @@ addEventListener("load",()=>{if(window.THREE)initMountain();else{$("nogl").hidde
 const owned=n=>S.team.includes(n)||S.box.includes(n)||S.dead.some(d=>d.n===n)||(S.rules.dupe&&v3MateOwned(n));
 function placeSpin(pc,done){
  const enemies=[...new Set((pc.enemies&&pc.enemies.length?pc.enemies:pc.kills))];
- const elig=[...new Set(pc.kills)].filter(k=>!owned(k)&&enemies.includes(k));
+ const elig=[...new Set(pc.kills)].filter(k=>!owned(k)&&canGet(k)&&enemies.includes(k));
  if(!elig.length){modal("Placement",pc.kills.length?"Les ennemis que tu as tués sont déjà dans ta run : pas de capture cette fois.":"Aucun ennemi tué cette partie : pas de capture.",[["OK","red",done]]);return}
  ensureImgs(enemies);
  const base=shuffle(enemies.slice()),seq=[];for(let r=0;r<14;r++)seq.push(...base);
  const pick=elig[Math.floor(Math.random()*elig.length)],idx=10*base.length+base.indexOf(pick);
- const tile=n=>`<div class="ti ${elig.includes(n)?"":"off"}" style="${bg(n,"50% 50%")}">${IMGURL[n]||ICOURL[n]?"":`<span class="bi">${esc(n.replace(/[^A-Za-z]/g,"").slice(0,2).toUpperCase())}</span>`}<b>${esc(n)}</b><small>${elig.includes(n)?"Tué":owned(n)?"Déjà dans ta run":"Pas tué"}</small></div>`;
+ const tile=n=>`<div class="ti ${elig.includes(n)?"":"off"}" data-n="${esc(n)}" style="${bg(n,"50% 30%")}">${IMGURL[n]||ICOURL[n]?"":`<span class="bi">${esc(n.replace(/[^A-Za-z]/g,"").slice(0,2).toUpperCase())}</span>`}<b>${esc(n)}</b><small>${elig.includes(n)?"Tué":owned(n)?"Déjà dans ta run":!canGet(n)?"Pas débloqué":"Pas tué"}</small></div>`;
  const tr=$("track");tr.innerHTML=seq.map(tile).join("");tr.style.transition="none";tr.style.transform="translateX(0)";
+ enemies.forEach(n=>{if(liveSkins[n]!=null)skinTile(n,liveSkins[n]).then(u=>{if(u)tr.querySelectorAll(`[data-n="${CSS.escape(n)}"]`).forEach(el=>{el.style.backgroundImage=`url(${u})`})}).catch(()=>{})});
  $("hsRes").textContent="";$("hsBtn").disabled=true;$("hs").classList.add("on");
  const W=140,cw=$("strip").clientWidth,x=-(idx*W+W/2-cw/2)+(Math.random()-.5)*W*0.6;
  const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
  const bait=!reduce&&elig.length>=5&&base.length>=5&&Math.random()<0.3,fIdx=idx+(Math.random()<.5?-1:1),xF=-(fIdx*W+W/2-cw/2)+(Math.random()-.5)*W*0.3;
- const finish=()=>{tr.children[idx].classList.add("win");snap();capture(pick);const g=S.games[pc.idx];if(g)g.caught=(g.caught||[]).concat(pick);render();if(g&&g.gid)adoptEnemyBuild(pick,g.gid).catch(()=>{});
+ const finish=()=>{tr.children[idx].classList.add("win");snap();capture(pick);setSkin(pick,liveSkins[pick]).catch(()=>{});const g=S.games[pc.idx];if(g)g.caught=(g.caught||[]).concat(pick);render();if(g&&g.gid)adoptEnemyBuild(pick,g.gid).catch(()=>{});
    $("hsRes").textContent=pick+" rejoint ta run !";$("hsBtn").disabled=false;
    D&&D.notification&&D.notification.show({body:"Placement : "+pick+" rejoint ta run !"}).catch(()=>{})};
- setTimeout(()=>{void tr.offsetWidth;tr.style.transition=reduce?"none":"transform 6s cubic-bezier(.08,.7,.12,1)";tr.style.transform=`translateX(${bait?xF:x}px)`;
-  if(!bait){setTimeout(finish,reduce?50:6200);return}
+ setTimeout(()=>{void tr.offsetWidth;tr.style.transition=reduce?"none":"transform 8s cubic-bezier(.08,.7,.12,1)";tr.style.transform=`translateX(${bait?xF:x}px)`;
+  if(!bait){setTimeout(finish,reduce?50:8200);return}
   setTimeout(()=>{const f=tr.children[fIdx];f.classList.add("win");$("hsRes").textContent=seq[fIdx]+"…";
    setTimeout(()=>{$("hsRes").textContent="Hein ?!";f.classList.remove("win");tr.style.transition="transform .45s cubic-bezier(.3,1.7,.5,1)";tr.style.transform=`translateX(${x}px)`;
-    setTimeout(finish,650)},1100)},6200)},350);
+    setTimeout(finish,650)},1100)},8200)},350);
  $("hsBtn").onclick=()=>{$("hs").classList.remove("on");done&&done()};
 }
+/* ---------- Skins sur les roues ---------- */
+const PTILE={};let liveSkins={};
+async function skinTile(n,num){const id=nameToId[n];if(!id||num==null||!D||!/^\d+$/.test(String(num)))return null;const sid=id*1000+(+num),k=n+":"+sid;if(PTILE[k])return PTILE[k];
+ if(!cacheDir){cacheDir=String(await D.os.tmpdir()).replace(/\\/g,"/")+"/nuzlocke-cache";await D.fs.mkdir(cacheDir,{recursive:true}).catch(()=>{})}
+ const f=cacheDir+`/stile-${sid}.jpg`;let t=null;try{if(await D.fs.exists(f))t=await D.fs.readFile(f)}catch(e){}
+ if(!isImg(t)&&auth){await D.childProcess.exec(`curl -sk --max-time 10 -u riot:${auth.pw} -o "${f}" "https://127.0.0.1:${auth.port}/lol-game-data/assets/v1/champion-tiles/${id}/${sid}.jpg"`,{timeout:12000}).catch(()=>{});try{t=await D.fs.readFile(f)}catch(e){t=null}}
+ return isImg(t)?(PTILE[k]=URL.createObjectURL(new Blob([t],{type:t[0]===0x89?"image/png":"image/jpeg"}))):null}
+// Donne au champion le skin vu en partie (num), ou un skin au hasard, puis charge ses images
+async function setSkin(n,num){const id=nameToId[n];if(!id||!D)return;
+ if(num!=null&&/^\d+$/.test(String(num))&&auth){const sid=id*1000+(+num);const j=await lcu(`/lol-game-data/assets/v1/champions/${id}.json`).catch(()=>null);const sk=(j&&j.skins||[]).find(k=>k.id===sid);
+  if(sk&&sk.loadScreenPath){S.skins=S.skins||{};S.skins[n]={sid,name:sk.isBase?"Skin de base":sk.name,path:sk.loadScreenPath};delete LDURL[n];delete STILE[n];addLog(n+" garde le skin de l'ennemi : "+S.skins[n].name)}}
+ await fetchLoad(n);render()}
 /* ---------- Starter : 3 cartes qui se retournent, puis on choisit ---------- */
 let starterPick=null,starterPhase="down",starterT0=0,revealTimer=null;
 const backSvg=`<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 1 21 11 11 21 1 11Z" fill="none" stroke="#e8364a" stroke-width="2"/><circle cx="11" cy="11" r="3.5" fill="#e8364a"/></svg>`;
@@ -1535,6 +1569,13 @@ function renderStarter(){
  [...$("scards").children].forEach((c,i)=>{const n=S.starterOpts[i],f=c.querySelector(".fa");f.setAttribute("style",faceStyle(n));f.innerHTML=faceHtml(n)});
  // on retourne dès que les trois illustrations sont prêtes
 }
+function rtSync(){[...$("rtSeg").children].forEach(b=>b.classList.toggle("on",b.dataset.v===(S.runType||"ranked")));$("gwLab").hidden=!isNormal();$("gwIn").value=S.goalWins||50;
+ if($("rtSeg2")){[...$("rtSeg2").children].forEach(b=>b.classList.toggle("on",b.dataset.v===(S.runType||"ranked")));$("gwRow2").hidden=!isNormal();$("gwIn2").value=S.goalWins||50}}
+function setRunType(v){if(v===(S.runType||"ranked"))return;S.runType=v;if(!S.goalWins)S.goalWins=50;addLog(v==="normal"?"Run en parties normales (draft et partie rapide), objectif "+S.goalWins+" victoires":"Run en classée");render();rtSync()}
+$("rtSeg").onclick=e=>{const b=e.target.closest("[data-v]");if(b)setRunType(b.dataset.v)};
+$("gwIn").onchange=()=>{S.goalWins=Math.max(10,Math.min(300,Math.round(+$("gwIn").value||50)));render();rtSync()};
+(function(){const g=$("runName2")&&$("runName2").closest(".grp");if(!g)return;const d=document.createElement("div");d.innerHTML=`<div class="rw"><span class="lb">Type de run<small>Classée : la montagne suit ton rang. Normale : elle suit tes victoires en draft non classée et en partie rapide, qui sont importées automatiquement.</small></span><span class="seg" id="rtSeg2"><button data-v="ranked">Classée</button><button data-v="normal">Normale</button></span></div><div class="rw" id="gwRow2" hidden><span class="lb">Objectif en victoires<small>Le sommet de la montagne en run normale.</small></span><input id="gwIn2" type="number" min="10" max="300" step="5" style="width:90px"></div>`;while(d.firstElementChild)g.append(d.firstElementChild);
+ $("rtSeg2").onclick=e=>{const b=e.target.closest("[data-v]");if(b){snap();setRunType(b.dataset.v)}};$("gwIn2").onchange=()=>{snap();S.goalWins=Math.max(10,Math.min(300,Math.round(+$("gwIn2").value||50)));render();rtSync()};setTimeout(rtSync,0)})();
 $("dcards").onclick=e=>{const c=e.target.closest("[data-diff]");if(!c)return;const d=DIFFS[c.dataset.diff];S.diff=c.dataset.diff;S.rules=Object.assign({},DEF,d.r);addLog("Difficulté : "+d.t);render()};
 let modeSel=null;
 $("modePick").onclick=e=>{const c=e.target.closest(".mcard");if(!c)return;modeSel=c.dataset.mode;document.querySelectorAll(".mcard").forEach(x=>x.classList.toggle("on",x===c));
@@ -1576,12 +1617,13 @@ $("rollBtn").onclick=()=>{
  const lastStart=seq.length-p.length,idx=lastStart+seq.slice(lastStart).indexOf(pick);
  wheelItems=[pick];ensureImgs(p);
  const tr=$("rtrack");tr.innerHTML=seq.map(rtile).join("");tr.style.transition="none";tr.style.transform="translateX(0)";
+ setSkin(pick).then(()=>{const t=tr.children[idx];if(t&&STILE[pick])t.style.backgroundImage=`url(${STILE[pick]})`}).catch(()=>{});
  spinning=true;$("rollBtn").disabled=true;$("rollName").textContent="…";$("rollRole").textContent="La roue tourne";$("res").classList.remove("pop");
  $("resAv").innerHTML=`<div class="av big" style="background:var(--p2);color:var(--mute)">?</div>`;
  const cw=$("rstrip").clientWidth,x=-(idx*RW+RW/2-cw/2)+(Math.random()-.5)*RW*0.7,reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
  setTimeout(()=>{void tr.offsetWidth;tr.style.transition=reduce?"none":"transform 7.5s cubic-bezier(.06,.72,.1,1)";tr.style.transform=`translateX(${x}px)`;
   setTimeout(()=>{tr.children[idx]&&tr.children[idx].classList.add("win");spinning=false;S.started=true;capture(pick);render();
-   $("rollName").textContent=pick;$("rollRole").textContent="Capturé ! "+pick+" rejoint ta run.";$("resAv").innerHTML=av(pick,"big");$("res").classList.add("pop");
+   $("rollName").textContent=pick;$("rollRole").textContent="Capturé ! "+pick+" rejoint ta run"+(S.skins&&S.skins[pick]?" · "+skinName(pick):"")+".";$("resAv").innerHTML=av(pick,"big");$("res").classList.add("pop");
    D&&D.notification&&D.notification.show({body:"Roue de capture : "+pick+" rejoint ta run !"}).catch(()=>{})},reduce?60:7700)},60);
 };
 $("catchBtn").onclick=()=>{snap();const n=S.pending;S.pending=null;capture(n);render();$("rollName").textContent=n;$("rollRole").textContent="Capturé !";$("resAv").innerHTML=av(n,"big")};
@@ -1696,7 +1738,7 @@ const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[^a-z]/g,"");
 const SPECIAL={nunuetwillump:"Nunu & Willump",nunu:"Nunu & Willump",monkeyking:"Wukong",renata:"Renata Glasc"};
 let champMap={},timer=null,busy=false;
 function lstat(kind,txt){const p=$("pill");p.className="pill "+(kind==="on"?"on":kind==="live"?"live":"");$("pillT").textContent=kind==="on"?"Synchronisé":kind==="live"?"En game":kind==="err"?"Erreur":"Hors ligne";$("accStatus").textContent=txt;$("accStatus").className=kind==="err"?"bad-t":kind?"ok-t":""}
-let Q="420";try{Q=localStorage.getItem("nzlolQ")||"420"}catch(e){}
+let Q="420";try{Q=localStorage.getItem("nzlolQ")||"420";if(Q==="400,420,430,440,490")Q="400,420,430,440,480,490"}catch(e){}
 const setQ=()=>[...$("qSeg").children].forEach(b=>b.classList.toggle("on",b.dataset.v===Q));setQ();
 $("qSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;Q=b.dataset.v;try{localStorage.setItem("nzlolQ",Q)}catch(_){}setQ()};
 $("pill").onclick=()=>{location.hash="#parametres"};
@@ -1738,7 +1780,7 @@ async function connect(){
   champMap={};cs.forEach(c=>{if(c.id>0&&c.id<1000)champMap[c.id]=c});aliasMap=null;
   {const real=new Set(Object.values(champMap).map(c=>c.name)),baseN=new Set(base.map(b=>norm(b.n)));
    S.extra=[...new Set(S.extra)].filter(n=>real.has(n)&&!Object.values(champMap).some(c=>c.name===n&&(baseN.has(norm(c.alias))||baseN.has(norm(SPECIAL[norm(c.alias)]||"")))))}
-  nameToId={};Object.keys(champMap).forEach(id=>{const nm=champName(+id);if(nm)nameToId[nm]=+id});try{localStorage.setItem("nzlolIds",JSON.stringify(nameToId))}catch(e){}
+  nameToId={};Object.keys(champMap).forEach(id=>{const nm=champName(+id);if(nm)nameToId[nm]=+id});setTimeout(()=>loadOwned(true).catch(()=>{}),500);try{localStorage.setItem("nzlolIds",JSON.stringify(nameToId))}catch(e){}
   for(const n of [...IMGREQ])if(!IMGURL[n]&&!ICOURL[n])IMGREQ.delete(n);for(const n of [...LOADREQ])if(!LDURL[n])LOADREQ.delete(n);for(const k of [...ITEMREQ])if(!ITEMURL[k])ITEMREQ.delete(k);for(const k of [...PERKREQ])if(!PERKURL[k])PERKREQ.delete(k);for(const n of [...SPREQ])if(!SPURL[n])SPREQ.delete(n);SUMREQ.clear();
   if(!S.lcu||S.lcu.puuid!==me.puuid){S.lcu={puuid:me.puuid,since:Date.now(),seen:[]};save()}
   S.lcu.name=me.gameName?me.gameName+"#"+me.tagLine:me.displayName;$("riotId").textContent=S.lcu.name;
@@ -1783,6 +1825,10 @@ async function fetchLoad(n){
   try{u=await D.fs.readFile(f)}catch(e){u=null}
  }
  if(isImg(u))LDURL[n]=URL.createObjectURL(new Blob([u],{type:u[0]===0x89?"image/png":"image/jpeg"}));
+ // tuile carrée du skin : sert au chemin des parties et aux avatars
+ if(/^\d+$/.test(String(sk.sid))&&!STILE[n]){const tf=cacheDir+`/stile-${sk.sid}.jpg`;let t=null;try{if(await D.fs.exists(tf))t=await D.fs.readFile(tf)}catch(e){}
+  if(!isImg(t)&&auth){await D.childProcess.exec(`curl -sk --max-time 10 -u riot:${auth.pw} -o "${tf}" "https://127.0.0.1:${auth.port}/lol-game-data/assets/v1/champion-tiles/${id}/${sk.sid}.jpg"`,{timeout:12000}).catch(()=>{});try{t=await D.fs.readFile(tf)}catch(e){t=null}}
+  if(isImg(t)){STILE[n]=URL.createObjectURL(new Blob([t],{type:t[0]===0x89?"image/png":"image/jpeg"}));render()}}
 }
 let itemIdx=null,itemIdxP=null,ITEMDATA=null;
 const BOOTS=new Set([1001,3005,3006,3009,3010,3013,3020,3047,3111,3117,3158]),NOITEM=new Set([2003,2010,2031,2033,2055,2138,2139,2140,2150,2151,2152,3340,3363,3364,3330]);
@@ -1888,7 +1934,7 @@ ensureImgs=list=>{
  if(!D||!Object.keys(nameToId).length)return;
  const names=list||[...new Set(S.team.concat(S.box,S.dead.map(d=>d.n),S.games.map(g=>g.c),S.pending?[S.pending]:[],wheelItems,S.starterOpts||[]))];
  for(const n of names)if(!IMGREQ.has(n)&&nameToId[n]){IMGREQ.add(n);imgQ.push(n)}
- if(!list)for(const n of S.team.concat(S.box,S.starterOpts||[]))if(!LOADREQ.has(n)&&nameToId[n]){LOADREQ.add(n);imgQ.unshift("§"+n)}
+ if(!list)for(const n of S.team.concat(S.box,S.dead.map(d=>d.n),S.starterOpts||[]))if(!LOADREQ.has(n)&&nameToId[n]){LOADREQ.add(n);imgQ.unshift("§"+n)}
  if(!list)for(const n of S.team){const it=itemsOf(n);for(const id of it.items.concat(it.boots))if(!ITEMREQ.has(id)){ITEMREQ.add(id);imgQ.push("¤"+id)}
   const[r,st]=runesOf(n);for(const id of r.concat(st))if(!PERKREQ.has(id)){PERKREQ.add(id);imgQ.push("†"+id)}}
  pumpImg();
@@ -1901,7 +1947,7 @@ async function sync(){
   let newLp=null;
   if(q&&q.tier&&TIER_FR[q.tier]){S.rank=TIER_FR[q.tier]+(q.division&&q.division!=="NA"?" "+q.division:"");newLp=q.leaguePoints}
   const h=await lcu("/lol-match-history/v1/products/lol/current-summoner/matches?begIndex=0&endIndex=15");
-  const queues=Q.split(",").map(Number);
+  const queues=(isNormal()?NQ:Q).split(",").map(Number);
   const games=(h.games&&h.games.games||[]).filter(g=>g.gameCreation>=S.lcu.since&&!S.lcu.seen.includes(g.gameId)&&queues.includes(g.queueId)).sort((a,b)=>a.gameCreation-b.gameCreation);
   const report=[],placeChoices=[];
   if(games.length)snap();
@@ -1933,7 +1979,7 @@ async function sync(){
   for(const g2 of games){const gg=S.games.find(x=>x.gid===g2.gameId);for(const k of (gg&&gg.caught)||[])await adoptEnemyBuild(k,g2.gameId).catch(()=>{})}
   for(const g2 of games){const gg=S.games.find(x=>x.gid===g2.gameId);if(gg){await v3Enemies(gg).catch(()=>{});report.push(...v3Nemesis(gg))}}
   if(newLp!=null)S.lp=newLp;
-  S.games.forEach(x=>{if(x.alt==null&&x.auto)x.alt=altOf(S.rank,S.lp)});
+  S.games.forEach(x=>{if(x.alt==null&&x.auto)x.alt=curAlt()});
   render();
   lstat(inGame?"live":"on","Connecté · dernière synchro à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}));
   const askPlace=()=>{const pc=placeChoices.shift();if(pc)placeSpin(pc,askPlace)};
@@ -1995,7 +2041,7 @@ async function liveCheck(){
   if(!aliasMap){aliasMap={};Object.values(champMap).forEach(c=>{aliasMap[norm(c.alias)]=c.id})}
   const champOf=p=>{const raw=String(p.rawChampionName||"").replace("game_character_displayname_","");const id=aliasMap[norm(raw)];return id?champName(id):p.championName};
   const mine=players.find(p=>[p.riotId,p.riotIdGameName,p.summonerName].filter(Boolean).map(strip).some(x=>myIds.includes(x)));
-  if(mine){liveEnemies=players.filter(p=>p.team!==mine.team).map(champOf).filter(Boolean);v3LiveMine=champOf(mine)}
+  if(mine){liveEnemies=players.filter(p=>p.team!==mine.team).map(champOf).filter(Boolean);v3LiveMine=champOf(mine);players.filter(p=>p.team!==mine.team).forEach(p=>{const c=champOf(p);if(c&&p.skinID!=null)liveSkins[c]=p.skinID})}
   if(mine&&isLinked())matesOf().forEach(w=>{if(players.some(p=>p!==mine&&p.team===mine.team&&[p.riotId,p.riotIdGameName,p.summonerName].filter(Boolean).map(strip).some(x=>x===strip(w)||x===strip(w.split("#")[0]))))liveMateSeen.add(w)});
   if(mine&&S.rules.soul&&S.duoId){const d=players.find(p=>p.team===mine.team&&p!==mine&&[p.riotId,p.riotIdGameName,p.summonerName].filter(Boolean).map(strip).includes(strip(S.duoId)));if(d)liveDuo=champOf(d)}
   let changed=false;
@@ -2006,11 +2052,11 @@ async function liveCheck(){
    const v=who(ev.VictimName)||(mine&&players.find(p=>p.team!==mine.team&&[p.championName,String(p.rawChampionName||"").replace("game_character_displayname_","")].filter(Boolean).some(c=>norm(ev.VictimName).includes(norm(c)))));if(!v)continue;
    const raw=String(v.rawChampionName||"").replace("game_character_displayname_","");
    const id=aliasMap[norm(raw)];const c=id?champName(id):v.championName;if(!c)continue;
-   if(inPlace()){if(!liveKills.includes(c)){liveKills.push(c);changed=true}if(!S.rules.killCap)continue}
-   v3KillSeen(c);const owned=S.team.includes(c)||S.box.includes(c)||S.dead.some(d=>d.n===c);
+   if(inPlace()){if(!liveKills.includes(c)){liveKills.push(c);changed=true}if(!S.rules.killCap||!canGet(c))continue}
+   v3KillSeen(c);if(!canGet(c))continue;const owned=S.team.includes(c)||S.box.includes(c)||S.dead.some(d=>d.n===c);
    if((owned||v3MateOwned(c))&&S.rules.dupe)continue;
    if(Math.random()*100<effKill(c)){
-    snap();capture(c);liveCaught.push(c);changed=true;
+    snap();capture(c);liveCaught.push(c);changed=true;setSkin(c,liveSkins[c]).catch(()=>{});
     v3Pop(true,c,effKill(c));
    }else v3Pop(false,c,effKill(c))
   }
@@ -2025,7 +2071,7 @@ async function pickCheck(){
   const ph=await lcu("/lol-gameflow/v1/gameflow-phase").catch(()=>"");
   const was=phase;phase=typeof ph==="string"?ph:"";
   const nowIn=phase==="InProgress";
-  if(nowIn!==inGame){inGame=nowIn;duoPush();if(nowIn){seenEv.clear();lastGameTime=0;liveKills=[];liveEnemies=[];liveMateSeen=new Set()}renderRoute();lstat(nowIn?"live":"on",$("accStatus").textContent)}
+  if(nowIn!==inGame){inGame=nowIn;duoPush();if(nowIn){seenEv.clear();lastGameTime=0;liveKills=[];liveEnemies=[];liveMateSeen=new Set();liveSkins={}}renderRoute();lstat(nowIn?"live":"on",$("accStatus").textContent)}
   queueUI(phase);
   if(nowIn&&(liveTick=(liveTick+1)%2))return;
   if(nowIn&&inPlace()){if(!liveKills.length)liveBox("ok","Placement en cours · tue des ennemis pour pouvoir en capturer un à la fin.");liveCheck();return}
