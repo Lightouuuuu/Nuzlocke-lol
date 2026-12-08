@@ -58,6 +58,7 @@ nav.tabs a:hover{color:var(--ink)}nav.tabs a.on{color:var(--ink);border-bottom-c
 .pill{display:flex;align-items:center;gap:7px;height:28px;padding:0 12px;border:1px solid var(--line);border-radius:99px;font:600 12px var(--cf);letter-spacing:.1em;text-transform:uppercase;background:transparent}
 .pill .d{width:7px;height:7px;border-radius:50%;background:var(--mute)}.pill.on{border-color:#1f6b4a;color:var(--ok)}.pill.on .d{background:var(--ok);box-shadow:0 0 8px var(--ok)}
 .pill.live{border-color:#7a1b26;color:var(--red2)}.pill.live .d{background:var(--red2);animation:bl 1s infinite}@keyframes bl{50%{opacity:.2}}
+#ownHdr{margin-right:14px}@media(max-width:1520px){.ownLbl{display:none}#ownHdr b::before{content:"🔓 ";font-size:12px}}
 .cnt{font:700 15px var(--cf);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}.cnt b{color:var(--ink)}
 </style>
 <header class="top"><div class="in">
@@ -65,6 +66,7 @@ nav.tabs a:hover{color:var(--ink)}nav.tabs a.on{color:var(--ink);border-bottom-c
   <label class="runsel"><input id="runName" aria-label="Nom de la run"><span class="rtag" id="runTag" hidden>❚❚ En pause</span></label>
   <nav class="tabs" id="tabs"></nav>
   <button class="pill" id="pill"><span class="d"></span><span id="pillT">Hors ligne</span></button>
+  <span class="cnt" id="ownHdr" title="Champions débloqués sur ton compte" hidden><span class="ownLbl">Champions</span> <b id="ownCount">0</b></span>
   <span class="cnt"><span id="capLbl">Captures</span> <b id="capCount">0</b></span>
 </div></header>
 
@@ -330,7 +332,21 @@ nav.tabs a:hover{color:var(--ink)}nav.tabs a.on{color:var(--ink);border-bottom-c
 
 <style>
 .wheel{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}@media(max-width:860px){.wheel{grid-template-columns:minmax(0,1fr)}}
-.rbox{padding:16px;display:flex;flex-direction:column;gap:10px;justify-content:center}.strip.big{height:240px;margin:0}.strip.big .ti{width:150px}.strip.big .ti small{color:#cfc8c5}
+.rbox{padding:16px;display:flex;flex-direction:column;gap:10px;justify-content:center}.strip.big{height:240px;margin:0}
+.strip.big{height:300px}#rstrip::before,#rstrip::after{display:none}#rtrack{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px;transform:none!important}#rtrack .rc4{width:auto}
+.rc4{flex:none;width:210px;height:100%;position:relative;border-radius:4px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:12px;box-shadow:inset 0 -90px 60px -20px #000e}
+.rc4 .rcl{position:relative}.rc4 b{display:block;font:700 18px var(--cf);text-transform:uppercase;line-height:1.1}.rc4 small{font-size:12px;color:#d9cfc9}
+.rc4 .bi{position:absolute;inset:0;display:grid;place-items:center;font:700 52px var(--cf);color:#ffffff22}
+.rov{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:radial-gradient(ellipse at center,#1d0d11f2,#050304fa);animation:rovIn .25s}.rov.out{opacity:0;transition:opacity .2s}@keyframes rovIn{from{opacity:0}}
+.rovin{width:100%;display:flex;flex-direction:column;align-items:center;gap:18px}.rovin h3{margin:0;font:700 22px var(--cf);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.rreel{position:relative;width:100%;height:min(380px,50vh);overflow:hidden;background:#0c090a;border-block:1px solid var(--line)}
+.rreel::before{content:"";position:absolute;top:-2px;left:50%;margin-left:-14px;border:14px solid transparent;border-top:20px solid var(--warn);z-index:3}
+.rreel::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:3px;margin-left:-1.5px;background:var(--warn);box-shadow:0 0 16px var(--warn);z-index:2}
+.rtr{display:flex;gap:6px;height:100%;padding:10px 0;will-change:transform}.rtr .rc4{width:min(220px,26vw)}
+.rtr .rc4.win{outline:3px solid var(--warn);outline-offset:-3px;box-shadow:0 0 40px var(--warn),inset 0 -90px 60px -20px #000e;z-index:1;animation:pop .5s}
+.rov .rreel{-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.rres{text-align:center;min-height:70px}.rres b{display:block;font:700 40px var(--cf);text-transform:uppercase;line-height:1.1}.rres small{color:var(--ok);font-size:14px}.rok{min-width:180px;min-height:44px}
+.strip.big .ti{width:150px}.strip.big .ti small{color:#cfc8c5}
 .wbox{padding:16px;display:grid;place-items:center}
 .wwrap{position:relative;width:min(100%,520px);aspect-ratio:1}
 .wwrap canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -1046,8 +1062,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   $("updCheck").onclick=async()=>{$("updInfo").textContent="Vérification…";try{const r=await nuzUpdate.check();if(!r.ready&&!r.needShell&&!r.err)$("updInfo").textContent="Version "+r.page+" · tu as la dernière version";else info()}catch(e){$("updInfo").textContent="Échec : "+e.message}}}})();
 
 /* ---------- Quoi de neuf ---------- */
-const APPVER="3.2.7";
-const CHANGES=[["3.2.7",["Roues : le champion tiré s'affiche avec son skin. Un ennemi capturé (placement ou kill) garde le skin qu'il portait contre toi.","La roue de placement tourne un peu plus lentement.","Les tirages (starter, roue, placement, capture sur kill) se limitent à tes champions débloqués, lus dans ton client. Un champion que tu débloques est ajouté tout seul.","Le chemin des parties et les avatars montrent l'image du skin de ton champion, centrée sur son visage.","Run en parties normales : choisis « Normale » au début de la run ou dans Paramètres > Run. La draft non classée et la partie rapide sont importées, et la montagne avance avec tes victoires jusqu'à l'objectif que tu fixes.","La partie rapide est aussi ajoutée à « Toute la Faille »."]],["3.2.6",["Interface remise au propre, mêmes couleurs : chiffres clés sous la montagne, tableau de run en tuiles, PC lisible, cartes d'équipe alignées, Journal avec le titre en haut et la saisie sur une ligne."]],["3.2.5",["Bouton « Voir les nouveautés » dans Paramètres > Gestion, pour relire la liste des changements.","Première mise à jour automatique de test sur Windows : si tu lis ceci, elle a marché !"]],["3.2.4",["Mises à jour automatiques réparées pour Windows : la nouvelle version est gardée compressée et affichée directement, sans fichier bloqué par Windows."]],["3.2.3",["Cette fenêtre « Quoi de neuf », affichée une fois après chaque mise à jour.","Démarrage plus rapide : les images et les données du jeu déjà enregistrées s'affichent sans attendre le client LoL.","Sauvegarde plus légère sur les longues runs (vieux détails de parties résumés).","Guide : section sur les builds par champion et l'ordre des compétences."]],
+const APPVER="3.2.8";
+const CHANGES=[["3.2.8",["Roue refaite : 4 champions avec leur skin au repos, et au lancement une grande roue au milieu de l'écran où défilent des dizaines de champions avec leurs skins. Le champion tiré garde le skin de sa carte.","Petit compteur en haut à côté des captures : le nombre de champions débloqués sur ton compte (passe la souris dessus pour le détail)."]],["3.2.7",["Roues : le champion tiré s'affiche avec son skin. Un ennemi capturé (placement ou kill) garde le skin qu'il portait contre toi.","La roue de placement tourne un peu plus lentement.","Les tirages (starter, roue, placement, capture sur kill) se limitent à tes champions débloqués, lus dans ton client. Un champion que tu débloques est ajouté tout seul.","Le chemin des parties et les avatars montrent l'image du skin de ton champion, centrée sur son visage.","Run en parties normales : choisis « Normale » au début de la run ou dans Paramètres > Run. La draft non classée et la partie rapide sont importées, et la montagne avance avec tes victoires jusqu'à l'objectif que tu fixes.","La partie rapide est aussi ajoutée à « Toute la Faille »."]],["3.2.6",["Interface remise au propre, mêmes couleurs : chiffres clés sous la montagne, tableau de run en tuiles, PC lisible, cartes d'équipe alignées, Journal avec le titre en haut et la saisie sur une ligne."]],["3.2.5",["Bouton « Voir les nouveautés » dans Paramètres > Gestion, pour relire la liste des changements.","Première mise à jour automatique de test sur Windows : si tu lis ceci, elle a marché !"]],["3.2.4",["Mises à jour automatiques réparées pour Windows : la nouvelle version est gardée compressée et affichée directement, sans fichier bloqué par Windows."]],["3.2.3",["Cette fenêtre « Quoi de neuf », affichée une fois après chaque mise à jour.","Démarrage plus rapide : les images et les données du jeu déjà enregistrées s'affichent sans attendre le client LoL.","Sauvegarde plus légère sur les longues runs (vieux détails de parties résumés).","Guide : section sur les builds par champion et l'ordre des compétences."]],
  ["3.2.2",["Les mises à jour s'installent sans relancer l'appli, avec retour automatique à la version précédente en cas de problème."]],
  ["3.2.1",["Builds adaptés à chaque champion, avec 4 nouveaux builds (ADC Trinity, Juggernaut, Mage de combat, Tank AP).","Ordre des compétences habituel de chaque champion.","Capture sur kill à 5 % dans toutes les parties, placements compris.","Pop-up « Capturé ! » ou « Dommage, capture ratée ! » en partie."]]];
 const cmpVer=(a,b)=>{const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
@@ -1075,7 +1091,7 @@ async function loadOwned(force){if(!auth||(!force&&Date.now()-ownedAt<60000))ret
  render()}
 setInterval(()=>{loadOwned(false).catch(()=>{})},30000);
 (function(){const g=$("riotId")&&$("riotId").closest(".grp");if(!g)return;const d=document.createElement("div");d.className="rw";d.innerHTML=`<span class="lb">Champions débloqués<small>Lus dans ton client. Les tirages se limitent à eux (Règles de jeu).</small></span><span class="row"><b class="cd" id="ownedN" style="font-size:18px">—</b><button class="btn" id="ownedR">Actualiser</button></span>`;g.append(d);$("ownedR").onclick=()=>loadOwned(true)})();
-function ownedInfo(){const e=$("ownedN");if(e)e.textContent=OWNED&&OWNED.size?OWNED.size+" / "+all().length+(S.rules.ownedRot&&ROT&&ROT.size?" (+"+ROT.size+" en rotation)":""):"—"}
+function ownedInfo(){const h=$("ownHdr"),c=$("ownCount");if(h&&c){const n=OWNED&&OWNED.size?OWNED.size:0;h.hidden=!n;c.textContent=n+(S&&S.rules&&S.rules.ownedRot&&ROT&&ROT.size?"+"+ROT.size:"");h.title=n?n+" champions débloqués sur "+all().length+(ROT&&ROT.size?" · "+ROT.size+" en rotation gratuite":""):""}const e=$("ownedN");if(e)e.textContent=OWNED&&OWNED.size?OWNED.size+" / "+all().length+(S.rules.ownedRot&&ROT&&ROT.size?" (+"+ROT.size+" en rotation)":""):"—"}
 function v3Render(){ownedInfo();v3Init();try{rtSync()}catch(e){}if(!S.slot)S.slot=newSlot();renderRuns();v3Dash();v3Matchups();specPush(false);if(S.specCode&&$("specInfo"))$("specInfo").textContent="Ton code spectateur : "+S.specCode+" · à donner à tes amis.";setTimeout(v3Prompts,400)}
 
 /* ---------- Onglets ---------- */
@@ -1603,28 +1619,54 @@ $("starterBtn").onclick=()=>{if(starterPick==null)return;const n=S.starterOpts[s
 /* ---------- Roue de capture : bande horizontale de tous les champions disponibles ---------- */
 let wheelItems=[],spinning=false;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const RW=150;
-const rtile=n=>`<div class="ti" style="${bg(n,"50% 30%")}">${IMGURL[n]||ICOURL[n]?"":`<span class="bi">${esc(n.replace(/[^A-Za-z]/g,"").slice(0,2).toUpperCase())}</span>`}<b>${esc(n)}</b><small>${info(n).r.map(r=>ROLES[r]).join(" · ")}</small></div>`;
-function idleWheel(){if(spinning)return;const p=pool($("rollFilter").value||"");wheelItems=shuffle(p.slice()).slice(0,30);const tr=$("rtrack");if(!tr)return;
- tr.style.transition="none";tr.style.transform="translateX(0)";tr.innerHTML=wheelItems.map(rtile).join("");$("rInfo").textContent=p.length+" champions peuvent encore sortir de la roue."}
+/* Roue : 4 cartes au repos ; au lancement, grande roue horizontale au milieu de l'écran avec les skins */
+const SKIDX=(()=>{try{return JSON.parse(localStorage.getItem("nzlolSkIdx")||"{}")}catch(e){return{}}})();
+let DECK=[],reelBusy=false;
+const ini=n=>esc(n.replace(/[^A-Za-z]/g,"").slice(0,2).toUpperCase());
+async function skinIdx(n){if(SKIDX[n])return SKIDX[n];const id=nameToId[n];if(!id||!auth)return null;
+ const j=await lcu(`/lol-game-data/assets/v1/champions/${id}.json`).catch(()=>null);if(!j||!Array.isArray(j.skins))return null;
+ const L=j.skins.map(k=>[k.id-id*1000,k.isBase?"Skin de base":k.name]).filter(k=>k[0]>=0&&k[0]<1000);
+ SKIDX[n]=L;try{localStorage.setItem("nzlolSkIdx",JSON.stringify(SKIDX))}catch(e){}return L}
+async function reelLoad(n){const L=await skinIdx(n);if(!L||!L.length)return null;const s=L[Math.floor(Math.random()*L.length)];
+ const u=await skinTile(n,s[0]).catch(()=>null);return u?{n,num:s[0],skin:s[1],u}:null}
+async function reelPrep(){if(reelBusy||!D||!auth||!Object.keys(nameToId).length)return;reelBusy=true;
+ try{const have=new Set(DECK.map(c=>c.n)),todo=shuffle(pool("").filter(n=>!have.has(n))).slice(0,Math.max(0,60-DECK.length));let i=0;
+  const work=async()=>{while(i<todo.length){const c=await reelLoad(todo[i++]).catch(()=>null);if(c)DECK.push(c)}};
+  await Promise.all([work(),work(),work(),work()]);
+ }finally{reelBusy=false}
+ const tr=$("rtrack");if(!spinning&&tr&&tr.querySelector(".bi"))idleWheel()}
+const rcard=c=>{const u=c.u||STILE[c.n]||IMGURL[c.n];return `<div class="rc4" style="${u?`background:#111 url(${u}) 50% 18%/cover`:bg(c.n)}">${u?"":`<span class="bi">${ini(c.n)}</span>`}<div class="rcl"><b>${esc(c.n)}</b><small>${esc(c.skin||info(c.n).r.map(r=>ROLES[r]).join(" · "))}</small></div></div>`};
+function idleWheel(){if(spinning)return;const p=pool($("rollFilter").value||""),set=new Set(p);
+ let cards=shuffle(DECK.filter(c=>set.has(c.n))).slice(0,4);cards=cards.concat(shuffle(p.filter(n=>!cards.some(c=>c.n===n))).slice(0,4-cards.length).map(n=>({n})));
+ wheelItems=cards.map(c=>c.n);ensureImgs(wheelItems);const tr=$("rtrack");if(!tr)return;
+ tr.innerHTML=cards.map(rcard).join("");$("rInfo").textContent=p.length+" champions peuvent encore sortir de la roue.";reelPrep()}
 function drawWheel(){}
+setInterval(()=>{if(location.hash==="#roue"&&!spinning)reelPrep()},5000);
 $("rollFilter").onchange=()=>{if(!spinning){wheelItems=[];idleWheel()}};
-$("rollBtn").onclick=()=>{
- const p=pool($("rollFilter").value);if(!p.length){modal("Plus personne","Aucun champion disponible avec ce filtre.",[["OK","red"]]);return}
- snap();const pick=p[Math.floor(Math.random()*p.length)];
- if(S.started)S.tokens--;
- const reps=p.length<30?6:3,seq=[];for(let r=0;r<reps;r++)seq.push(...shuffle(p.slice()));
- const lastStart=seq.length-p.length,idx=lastStart+seq.slice(lastStart).indexOf(pick);
- wheelItems=[pick];ensureImgs(p);
- const tr=$("rtrack");tr.innerHTML=seq.map(rtile).join("");tr.style.transition="none";tr.style.transform="translateX(0)";
- setSkin(pick).then(()=>{const t=tr.children[idx];if(t&&STILE[pick])t.style.backgroundImage=`url(${STILE[pick]})`}).catch(()=>{});
+async function giveSkin(c){const n=c.n,id=nameToId[n];
+ if(c.num!=null&&auth&&id){const sid=id*1000+c.num,j=await lcu(`/lol-game-data/assets/v1/champions/${id}.json`).catch(()=>null),sk=(j&&j.skins||[]).find(k=>k.id===sid);
+  if(sk&&sk.loadScreenPath){S.skins=S.skins||{};S.skins[n]={sid,name:sk.isBase?"Skin de base":sk.name,path:sk.loadScreenPath};delete LDURL[n];STILE[n]=c.u;save()}}
+ await fetchLoad(n).catch(()=>{});render()}
+$("rollBtn").onclick=async()=>{
+ if(spinning)return;const p=pool($("rollFilter").value);if(!p.length){modal("Plus personne","Aucun champion disponible avec ce filtre.",[["OK","red"]]);return}
+ snap();const pick=p[Math.floor(Math.random()*p.length)];if(S.started)S.tokens--;
  spinning=true;$("rollBtn").disabled=true;$("rollName").textContent="…";$("rollRole").textContent="La roue tourne";$("res").classList.remove("pop");
  $("resAv").innerHTML=`<div class="av big" style="background:var(--p2);color:var(--mute)">?</div>`;
- const cw=$("rstrip").clientWidth,x=-(idx*RW+RW/2-cw/2)+(Math.random()-.5)*RW*0.7,reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
- setTimeout(()=>{void tr.offsetWidth;tr.style.transition=reduce?"none":"transform 7.5s cubic-bezier(.06,.72,.1,1)";tr.style.transform=`translateX(${x}px)`;
-  setTimeout(()=>{tr.children[idx]&&tr.children[idx].classList.add("win");spinning=false;S.started=true;capture(pick);render();
-   $("rollName").textContent=pick;$("rollRole").textContent="Capturé ! "+pick+" rejoint ta run"+(S.skins&&S.skins[pick]?" · "+skinName(pick):"")+".";$("resAv").innerHTML=av(pick,"big");$("res").classList.add("pop");
-   D&&D.notification&&D.notification.show({body:"Roue de capture : "+pick+" rejoint ta run !"}).catch(()=>{})},reduce?60:7700)},60);
+ let pc=DECK.find(c=>c.n===pick);if(!pc&&D&&auth)pc=await Promise.race([reelLoad(pick).catch(()=>null),new Promise(r=>setTimeout(()=>r(null),2500))]);if(!pc)pc={n:pick};
+ const set=new Set(p);let fill=DECK.filter(c=>set.has(c.n)&&c.n!==pick);if(fill.length<10)fill=fill.concat(shuffle(p.filter(n=>n!==pick&&!fill.some(c=>c.n===n))).slice(0,30).map(n=>({n})));if(!fill.length)fill=[pc];
+ const N=72,idx=N-7,seq=[];for(let k=0;k<N;k++){let c,g=0;do{c=fill[Math.floor(Math.random()*fill.length)]}while(fill.length>2&&g++<9&&seq.slice(-3).includes(c));seq.push(c)}seq[idx]=pc;
+ const ov=document.createElement("div");ov.className="rov";ov.setAttribute("role","dialog");ov.setAttribute("aria-label","Roue de capture");
+ ov.innerHTML=`<div class="rovin"><h3>Roue de capture</h3><div class="rreel"><div class="rtr">${seq.map(rcard).join("")}</div></div><div class="rres"><b>La roue tourne…</b><small>&nbsp;</small></div><button class="btn red rok" style="visibility:hidden">Continuer</button></div>`;
+ document.body.append(ov);const tr=ov.querySelector(".rtr"),reel=ov.querySelector(".rreel"),t=tr.children[idx],reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+ const x=-(t.offsetLeft+t.offsetWidth/2-reel.clientWidth/2)+(Math.random()-.5)*t.offsetWidth*.7;
+ const close=()=>{ov.classList.add("out");setTimeout(()=>ov.remove(),200);removeEventListener("keydown",key)},key=e=>{if(!spinning&&(e.key==="Escape"||e.key==="Enter"))close()};addEventListener("keydown",key);
+ ov.querySelector(".rok").onclick=close;ov.onclick=e=>{if(!spinning&&e.target===ov)close()};
+ setTimeout(()=>{void tr.offsetWidth;tr.style.transition=reduce?"none":"transform 7.5s cubic-bezier(.08,.7,.1,1)";tr.style.transform=`translateX(${x}px)`;
+  setTimeout(()=>{t.classList.add("win");spinning=false;S.started=true;DECK=DECK.filter(c=>c.n!==pick);capture(pick);wheelItems=[];render();giveSkin(pc);
+   const sk=pc.skin&&pc.skin!=="Skin de base"?pc.skin:"";
+   ov.querySelector(".rres").innerHTML=`<b>${esc(pick)}</b><small>${sk?esc(sk)+" · ":""}Capturé ! ${esc(pick)} rejoint ta run.</small>`;const ok=ov.querySelector(".rok");ok.style.visibility="visible";ok.focus();
+   $("rollName").textContent=pick;$("rollRole").textContent="Capturé ! "+pick+" rejoint ta run"+(sk?" · "+sk:"")+".";$("resAv").innerHTML=pc.u?`<div class="av big" style="background:#111 url(${pc.u}) 50% 22%/cover"></div>`:av(pick,"big");$("res").classList.add("pop");$("rollBtn").disabled=false;
+   D&&D.notification&&D.notification.show({body:"Roue de capture : "+pick+" rejoint ta run !"}).catch(()=>{})},reduce?60:7700)},80);
 };
 $("catchBtn").onclick=()=>{snap();const n=S.pending;S.pending=null;capture(n);render();$("rollName").textContent=n;$("rollRole").textContent="Capturé !";$("resAv").innerHTML=av(n,"big")};
 $("skipBtn").onclick=()=>{snap();const n=S.pending;S.pending=null;render();$("rollName").textContent=n;$("rollRole").textContent="Relâché";};
