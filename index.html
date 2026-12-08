@@ -590,7 +590,7 @@ const hue=n=>[...n].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7)%360;
 const IMGURL={},IMGOBJ={},ICOURL={},LDURL={};
 const bg=(n,pos)=>IMGURL[n]||ICOURL[n]?`background:#111 url(${IMGURL[n]||ICOURL[n]}) ${pos||"50% 30%"}/cover`:`background:linear-gradient(135deg,hsl(${hue(n)} 55% 38%),hsl(${(hue(n)+40)%360} 45% 14%))`;
 const av=(n,cls)=>`<div class="av ${cls||""}" style="${ICOURL[n]?`background:#111 url(${ICOURL[n]}) center/112%`:bg(n)}">${ICOURL[n]||IMGURL[n]?"":esc(n.replace(/[^A-Za-z]/g,"").slice(0,2).toUpperCase())}</div>`;
-const save=()=>{S.savedAt=Date.now();const j=JSON.stringify(S);try{localStorage.setItem("nzlol",j)}catch(e){}$("io").value=j;cloudPush()};
+const save=()=>{S.savedAt=Date.now();try{slimSave()}catch(e){}const j=JSON.stringify(S);try{localStorage.setItem("nzlol",j)}catch(e){}$("io").value=j;cloudPush()};
 /* Sauvegarde en ligne : copie privée de la run et du Panthéon, liée au compte Claude */
 let cloud=null,cloudUid=null,cloudTimer=null,cloudLast="",cloudState="Connexion…",cloudAt=0;
 function cloudPush(){if(!cloud||!cloudUid)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(async()=>{
@@ -982,7 +982,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 (function(){if(!window.nuzUpdate)return;
  const bar=document.createElement("div");bar.id="updBar";bar.hidden=true;bar.style.cssText="position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:95;background:#1b1416;border:1px solid #3ecf8e;border-left:4px solid #3ecf8e;border-radius:6px;padding:10px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px #000a;max-width:min(760px,calc(100vw - 32px));flex-wrap:wrap";document.body.append(bar);
  const show=(html)=>{bar.innerHTML=html;bar.hidden=false};
- nuzUpdate.onReady(d=>{show(`<span><b>Mise à jour ${esc(d.v)} prête.</b> ${esc(d.notes||"")}</span><button class="btn red" id="updGo">Installer maintenant</button><button class="btn" id="updLater">Plus tard</button>`);
+ nuzUpdate.onReady(d=>{if(cmpVer(d.v,APPVER)<=0)return;show(`<span><b>Mise à jour ${esc(d.v)} prête.</b> ${esc(d.notes||"")}</span><button class="btn red" id="updGo">Installer maintenant</button><button class="btn" id="updLater">Plus tard</button>`);
   $("updGo").onclick=()=>{if(inGame){modal("Partie en cours","Installe la mise à jour après la partie.",[["OK"]]);return}save();bar.innerHTML="<span>Installation…</span>";setTimeout(()=>nuzUpdate.restart(),300)};$("updLater").onclick=()=>{bar.hidden=true}});
  if(nuzUpdate.onErr)nuzUpdate.onErr(t=>{show(`<span>${esc(t)}</span><button class="btn" id="updLater">OK</button>`);$("updLater").onclick=()=>{bar.hidden=true}});
  window.addEventListener("load",()=>setTimeout(()=>{try{nuzUpdate.ok&&nuzUpdate.ok()}catch(e){}},1500));
@@ -991,6 +991,23 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   const info=async()=>{try{const i=await nuzUpdate.info();const bd=nuzUpdate.bad?await nuzUpdate.bad():[];if(bd.length&&!$("updBad")){const p=document.createElement("small");p.id="updBad";p.style.cssText="display:block;color:var(--warn);margin-top:4px;white-space:pre-wrap";p.textContent="Mise à jour refusée : "+bd.map(b=>b.v+" ("+b.reason+")"+(b.errors&&b.errors.length?"\n  "+b.errors.slice(0,3).join("\n  "):"")).join("\n");$("updInfo").after(p)}$("updInfo").textContent="Version "+i.page+(i.ready?" · "+i.ready.v+" prête, clique sur Installer":"")+(i.source?"":" · mises à jour automatiques non configurées")+(i.err?" · dernière vérification : "+i.err:"")}catch(e){}};info();
   $("updCheck").onclick=async()=>{$("updInfo").textContent="Vérification…";try{const r=await nuzUpdate.check();if(!r.ready&&!r.needShell&&!r.err)$("updInfo").textContent="Version "+r.page+" · tu as la dernière version";else info()}catch(e){$("updInfo").textContent="Échec : "+e.message}}}})();
 
+/* ---------- Quoi de neuf ---------- */
+const APPVER="3.2.3";
+const CHANGES=[["3.2.3",["Cette fenêtre « Quoi de neuf », affichée une fois après chaque mise à jour.","Démarrage plus rapide : les images et les données du jeu déjà enregistrées s'affichent sans attendre le client LoL.","Sauvegarde plus légère sur les longues runs (vieux détails de parties résumés).","Guide : section sur les builds par champion et l'ordre des compétences."]],
+ ["3.2.2",["Les mises à jour s'installent sans relancer l'appli, avec retour automatique à la version précédente en cas de problème."]],
+ ["3.2.1",["Builds adaptés à chaque champion, avec 4 nouveaux builds (ADC Trinity, Juggernaut, Mage de combat, Tank AP).","Ordre des compétences habituel de chaque champion.","Capture sur kill à 5 % dans toutes les parties, placements compris.","Pop-up « Capturé ! » ou « Dommage, capture ratée ! » en partie."]]];
+const cmpVer=(a,b)=>{const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
+function whatsNew(){let seen=null;try{seen=localStorage.getItem("nzlolSeenV")}catch(e){}if(seen===APPVER)return;
+ if(!S.started&&!S.games.length){try{localStorage.setItem("nzlolSeenV",APPVER)}catch(e){}return}
+ if(v3Busy()){setTimeout(whatsNew,2000);return}
+ const L=CHANGES.filter(([v])=>!seen||cmpVer(v,seen)>0);try{localStorage.setItem("nzlolSeenV",APPVER)}catch(e){}if(!L.length)return;
+ modal("Quoi de neuf · version "+APPVER,"",[["Compris","red"]]);
+ $("mText").innerHTML=L.map(([v,items])=>`<div style="margin:0 0 10px"><b>Version ${esc(v)}</b><ul style="margin:4px 0 0;padding-left:18px">${items.map(t=>`<li style="margin:3px 0">${esc(t)}</li>`).join("")}</ul></div>`).join("")}
+setTimeout(whatsNew,2500);
+/* ---------- Sauvegarde plus légère ---------- */
+function slimSave(){const G=S.games||[];for(let i=0;i<G.length-80;i++){const d=G[i].d;if(d&&d.items){delete d.items;delete d.perks;delete d.styles;delete d.spells}}
+ if(S.started){const keep=new Set((S.ever||[]).concat(S.team,S.box,S.dead.map(d=>d.n),S.starterOpts||[],S.pending?[S.pending]:[]));
+  for(const k of Object.keys(S.skins||{}))if(!keep.has(k))delete S.skins[k];for(const k of Object.keys(S.builds||{}))if(!keep.has(k))delete S.builds[k]}}
 function v3Render(){v3Init();if(!S.slot)S.slot=newSlot();renderRuns();v3Dash();v3Matchups();specPush(false);if(S.specCode&&$("specInfo"))$("specInfo").textContent="Ton code spectateur : "+S.specCode+" · à donner à tes amis.";setTimeout(v3Prompts,400)}
 
 /* ---------- Onglets ---------- */
@@ -1155,7 +1172,12 @@ function guideSections(){const r=S.rules,v=x=>`<span class="v">${esc(String(x))}
   <li><b>Capture sur kill</b> (${on(r.killCap)}) : chaque ennemi que tu tues a ${v(r.killPct+" %")} de chances de rejoindre ta run, dans toutes les parties : placements, games de capture et parties normales (prime du jour, Amulette et liens du lore en plus). Un pop-up affiche « Capturé ! » ou « Dommage, capture ratée ! ».</li><li><b>Roue de capture</b> : une bande horizontale avec tous les champions possibles ; la capture est obligatoire.</li><li><b>Clause doublon</b> (${on(r.dupe)}) : jamais deux fois le même champion.</li><li>Équipe de ${v(r.team6?6:"∞")} champions, les autres vont au <b>PC</b>.</li></ul>`],
  ["mort","Mort et Mémorial","4",`<ul><li><b>Défaite = mort</b> (${on(r.death)}) : le champion joué part au <b>Mémorial</b> pour toujours.${r.mercy?" Pitié du KDA : une défaite avec kills + assists > morts ne tue pas.":""}</li><li>Tu ne peux jouer que les champions de ton <b>équipe</b>${r.teamOnly?"":" ou du PC"}. En sélection, l'appli affiche « Interdit ! » si tu prends un champion hors run.</li><li>Quand toute l'équipe est tombée : <b>game over</b>, la run part au Panthéon.</li></ul>`],
  ["contraintes","Obéissance et négligence","5",`<ul><li><b>Obéissance</b> (${on(r.obey)}) : un champion joué ${v(r.obeyMax)} games d'affilée refuse la suivante. Joue quelqu'un d'autre pour qu'il revienne.</li><li><b>Négligence</b> (${on(r.neglect)}) : un champion de l'équipe qui ne joue pas pendant ${v(r.neglectWarn)} games reçoit une alerte, et à ${v(r.neglectDeath)} games il t'abandonne.</li></ul>`],
- ["build","Rôle, build et runes","6",`<p>Chaque champion a un <b>rôle imposé</b> (parfois off-role) et un <b>build imposé</b> (parfois atypique). Un champion <b>capturé sur un ennemi</b> (kill ou roue de placement) garde <b>le build, les runes, les sorts et le rôle que cet ennemi a joués</b> contre toi : objets dans l'ordre, runes, sorts et ordre des compétences. Clique sur un champion dans l'Équipe pour voir sa fiche complète.</p>`],
+ ["build","Rôle, build et runes","6",`<p>Chaque champion a un <b>rôle imposé</b> (parfois off-role) et un <b>build imposé</b>. Clique sur un champion dans l'Équipe pour voir sa fiche complète : objets dans l'ordre d'achat, runes, fragments, sorts et ordre des compétences.</p>
+ <ul><li><b>Build normal</b> : chaque champion a 1 ou 2 builds qui lui correspondent (crit pour Jinx, Trinity pour Ezreal, Juggernaut pour Darius, enchanteur pour Janna…), adaptés au rôle : un tank joué support passe en « Tank support », un enchanteur joué mid passe en build mage.</li>
+ <li><b>Build atypique</b> : environ 3 fois sur 10, le build est volontairement à contre-emploi (Full crit, Full tank, On-hit AP…) et il est marqué « atypique ».</li>
+ <li><b>Ordre des compétences</b> : celui qu'on monte habituellement sur ce champion (R aux niveaux 6, 11 et 16).</li>
+ <li><b>Ennemi capturé</b> (kill ou roue de placement) : il garde <b>le build, les runes, les sorts et le rôle</b> que l'ennemi a joués contre toi ; s'il avait peu d'objets, le build normal de son rôle complète la liste.</li>
+ <li><b>Kayn</b> joue toujours jungle.</li></ul>`],
  ["niveaux","Niveaux","7",`<p>${r.levels?`Chaque victoire d'un champion lui donne <b>un niveau</b> (10 au maximum). À chaque niveau, le champion <b>débloque un nouveau build ou une nouvelle page de runes</b>, qui s'ajoute aux autres : choisis lequel jouer dans sa fiche.`:"Niveaux désactivés."}</p>`],
  ["reliques","Reliques","8",`<p>Trouvées sur un <b>pentakill</b>, une <b>game de capture gagnée sans mourir</b>, ou parfois une partie parfaite :</p><ul>${Object.values(RELICS).map(x=>`<li><b>${esc(x.t)}</b> : ${esc(x.d)}</li>`).join("")}</ul>`],
  ["evenements","Événements","9",`<p>${r.events?`Après ${v(r.eventPct+" %")} des parties, une carte événement s'applique à la suivante :`:"Événements désactivés."}</p>${r.events?`<ul>${EVENTS.map(e=>`<li><b>${esc(e.t)}</b> : ${esc(e.d)}</li>`).join("")}</ul>`:""}`],
@@ -1665,7 +1687,8 @@ async function connect(){
   champMap={};cs.forEach(c=>{if(c.id>0&&c.id<1000)champMap[c.id]=c});aliasMap=null;
   {const real=new Set(Object.values(champMap).map(c=>c.name)),baseN=new Set(base.map(b=>norm(b.n)));
    S.extra=[...new Set(S.extra)].filter(n=>real.has(n)&&!Object.values(champMap).some(c=>c.name===n&&(baseN.has(norm(c.alias))||baseN.has(norm(SPECIAL[norm(c.alias)]||"")))))}
-  nameToId={};Object.keys(champMap).forEach(id=>{const nm=champName(+id);if(nm)nameToId[nm]=+id});
+  nameToId={};Object.keys(champMap).forEach(id=>{const nm=champName(+id);if(nm)nameToId[nm]=+id});try{localStorage.setItem("nzlolIds",JSON.stringify(nameToId))}catch(e){}
+  for(const n of [...IMGREQ])if(!IMGURL[n]&&!ICOURL[n])IMGREQ.delete(n);for(const n of [...LOADREQ])if(!LDURL[n])LOADREQ.delete(n);for(const k of [...ITEMREQ])if(!ITEMURL[k])ITEMREQ.delete(k);for(const k of [...PERKREQ])if(!PERKURL[k])PERKREQ.delete(k);for(const n of [...SPREQ])if(!SPURL[n])SPREQ.delete(n);SUMREQ.clear();
   if(!S.lcu||S.lcu.puuid!==me.puuid){S.lcu={puuid:me.puuid,since:Date.now(),seen:[]};save()}
   S.lcu.name=me.gameName?me.gameName+"#"+me.tagLine:me.displayName;$("riotId").textContent=S.lcu.name;
   $("lBtn").hidden=true;$("lSync").hidden=false;
@@ -1691,7 +1714,7 @@ async function fetchImg(n){
 }
 const LOADREQ=new Set();
 async function fetchLoad(n){
- const id=nameToId[n];if(!id||!/^\d+$/.test(String(id))||!auth)return;
+ const id=nameToId[n];if(!id||!/^\d+$/.test(String(id))||(!auth&&!(S.skins&&S.skins[n])))return;
  if(!cacheDir){cacheDir=String(await D.os.tmpdir()).replace(/\\/g,"/")+"/nuzlocke-cache";await D.fs.mkdir(cacheDir,{recursive:true}).catch(()=>{})}
  if(!S.skins)S.skins={};
  if(!S.skins[n]){
@@ -1702,7 +1725,7 @@ async function fetchLoad(n){
  }
  const sk=S.skins[n],f=cacheDir+`/load-${sk.sid}.jpg`;let u=null;
  try{if(await D.fs.exists(f))u=await D.fs.readFile(f)}catch(e){}
- if(!isImg(u)){
+ if(!isImg(u)&&auth){
   const p=sk.path;
   if(!p||!/^\/lol-game-data\/[\w\/.-]+$/.test(p)||!/^\d+$/.test(String(sk.sid)))return;
   await D.childProcess.exec(`curl -sk --max-time 15 -u riot:${auth.pw} -o "${f}" "https://127.0.0.1:${auth.port}${p}"`,{timeout:18000}).catch(()=>{});
@@ -1757,12 +1780,13 @@ function fixItems(){if(!ITEMDATA)return;const ok=new Set(ITEMDATA.filter(i=>i.ic
 async function loadItemIdx(){
  if(itemIdx)return itemIdx;if(itemIdxP)return itemIdxP;
  itemIdxP=(async()=>{if(!cacheDir){cacheDir=String(await D.os.tmpdir()).replace(/\\/g,"/")+"/nuzlocke-cache";await D.fs.mkdir(cacheDir,{recursive:true}).catch(()=>{})}
-  const f=cacheDir+"/items.json";await D.childProcess.exec(`curl -sk --max-time 20 -u riot:${auth.pw} -o "${f}" "https://127.0.0.1:${auth.port}/lol-game-data/assets/v1/items.json"`,{timeout:25000}).catch(()=>{});
-  const j=JSON.parse(await D.fs.readFile(f,"utf8"));itemIdx={};ITEMDATA=j;j.forEach(i=>{itemIdx[i.id]=i.iconPath;ITEMNAME[i.id]=i.name});fixItems();return itemIdx})().catch(()=>{itemIdxP=null;return null});
+  const f=cacheDir+"/items.json",dl=()=>auth?D.childProcess.exec(`curl -sk --max-time 20 -u riot:${auth.pw} -o "${f}" "https://127.0.0.1:${auth.port}/lol-game-data/assets/v1/items.json"`,{timeout:25000}).catch(()=>{}):Promise.resolve();
+  let j=null;try{if(await D.fs.exists(f))j=JSON.parse(await D.fs.readFile(f,"utf8"))}catch(e){j=null}
+  if(Array.isArray(j)&&j.length>100){if(!window.__itemsFresh&&auth){window.__itemsFresh=1;dl()}}else{await dl();j=JSON.parse(await D.fs.readFile(f,"utf8"))}itemIdx={};ITEMDATA=j;j.forEach(i=>{itemIdx[i.id]=i.iconPath;ITEMNAME[i.id]=i.name});fixItems();return itemIdx})().catch(()=>{itemIdxP=null;return null});
  return itemIdxP;
 }
 async function fetchItem(id){
- if(!/^\d+$/.test(String(id))||!auth)return;const idx=await loadItemIdx();if(!idx)return;
+ if(!/^\d+$/.test(String(id)))return;const idx=await loadItemIdx();if(!idx)return;
  const p=idx[id];if(!p||!/^\/lol-game-data\/[\w\/.-]+$/.test(p))return;
  const f=cacheDir+`/item-${id}.png`;let u=null;
  try{if(await D.fs.exists(f))u=await D.fs.readFile(f)}catch(e){}
@@ -1773,15 +1797,16 @@ let perkIdxP=null;
 function loadPerkIdx(){if(perkIdxP)return perkIdxP;
  perkIdxP=(async()=>{await loadItemIdx();const idx={};
   for(const[file,path]of[["perks.json","/lol-game-data/assets/v1/perks.json"],["perkstyles.json","/lol-game-data/assets/v1/perkstyles.json"]]){
-   const f=cacheDir+"/"+file;await D.childProcess.exec(`curl -sk --max-time 20 -u riot:${auth.pw} -o "${f}" "https://127.0.0.1:${auth.port}${path}"`,{timeout:25000}).catch(()=>{});
-   let j=JSON.parse(await D.fs.readFile(f,"utf8"));if(j&&j.styles)j=j.styles;(j||[]).forEach(p=>{idx[p.id]=p.iconPath;PERKNAME[p.id]=p.name})}
+   const f=cacheDir+"/"+file,dl=()=>auth?D.childProcess.exec(`curl -sk --max-time 20 -u riot:${auth.pw} -o "${f}" "https://127.0.0.1:${auth.port}${path}"`,{timeout:25000}).catch(()=>{}):Promise.resolve();
+   let j=null;try{if(await D.fs.exists(f))j=JSON.parse(await D.fs.readFile(f,"utf8"))}catch(e){j=null}
+   if(j&&(Array.isArray(j)?j.length>20:j.styles)){if(auth&&!window["__fr"+file]){window["__fr"+file]=1;dl()}}else{await dl();j=JSON.parse(await D.fs.readFile(f,"utf8"))}if(j&&j.styles)j=j.styles;(j||[]).forEach(p=>{idx[p.id]=p.iconPath;PERKNAME[p.id]=p.name})}
   return idx})().catch(()=>{perkIdxP=null;return null});return perkIdxP}
 async function fetchPerk(id){
- if(!/^\d+$/.test(String(id))||!auth)return;const idx=await loadPerkIdx();if(!idx)return;
+ if(!/^\d+$/.test(String(id)))return;const idx=await loadPerkIdx();if(!idx)return;
  const p=idx[id];if(!p||!/^\/lol-game-data\/[\w\/.-]+$/.test(p))return;
  const f=cacheDir+`/perk-${id}.png`;let u=null;
  try{if(await D.fs.exists(f))u=await D.fs.readFile(f)}catch(e){}
- if(!isImg(u)){await D.childProcess.exec(`curl -sk --max-time 10 -u riot:${auth.pw} -o "${f}" "https://127.0.0.1:${auth.port}${p}"`,{timeout:12000}).catch(()=>{});try{u=await D.fs.readFile(f)}catch(e){u=null}}
+ if(!isImg(u)&&auth){await D.childProcess.exec(`curl -sk --max-time 10 -u riot:${auth.pw} -o "${f}" "https://127.0.0.1:${auth.port}${p}"`,{timeout:12000}).catch(()=>{});try{u=await D.fs.readFile(f)}catch(e){u=null}}
  if(isImg(u))PERKURL[id]=URL.createObjectURL(new Blob([u],{type:u[0]===0x89?"image/png":"image/jpeg"}));
 }
 const ITEMREQ=new Set(),PERKREQ=new Set(),SUMREQ=new Set(),SPREQ=new Set();
@@ -1807,9 +1832,9 @@ loadSheetImgs=n=>{
  if(!SPREQ.has(n)){SPREQ.add(n);imgQ.push("‡"+n)}
  if(!LOADREQ.has(n)&&nameToId[n]){LOADREQ.add(n);imgQ.unshift("§"+n)}
  pumpImg()};
-function pumpImg(){while(imgRun<3&&imgQ.length){const n=imgQ.shift();imgRun++;(n[0]==="§"?fetchLoad(n.slice(1)):n[0]==="¤"?fetchItem(+n.slice(1)):n[0]==="†"?fetchPerk(+n.slice(1)):n[0]==="¥"?fetchSum(+n.slice(1)):n[0]==="‡"?fetchSpells(n.slice(1)):fetchImg(n)).catch(()=>{}).finally(()=>{imgRun--;clearTimeout(imgTimer);imgTimer=setTimeout(()=>{if(!spinning)render();else drawWheel()},400);pumpImg()})}}
+function pumpImg(){while(imgRun<6&&imgQ.length){const n=imgQ.shift();imgRun++;(n[0]==="§"?fetchLoad(n.slice(1)):n[0]==="¤"?fetchItem(+n.slice(1)):n[0]==="†"?fetchPerk(+n.slice(1)):n[0]==="¥"?fetchSum(+n.slice(1)):n[0]==="‡"?fetchSpells(n.slice(1)):fetchImg(n)).catch(()=>{}).finally(()=>{imgRun--;clearTimeout(imgTimer);imgTimer=setTimeout(()=>{if(!spinning)render();else drawWheel()},400);pumpImg()})}}
 ensureImgs=list=>{
- if(!D||!auth||!Object.keys(nameToId).length)return;
+ if(!D||!Object.keys(nameToId).length)return;
  const names=list||[...new Set(S.team.concat(S.box,S.dead.map(d=>d.n),S.games.map(g=>g.c),S.pending?[S.pending]:[],wheelItems,S.starterOpts||[]))];
  for(const n of names)if(!IMGREQ.has(n)&&nameToId[n]){IMGREQ.add(n);imgQ.push(n)}
  if(!list)for(const n of S.team.concat(S.box,S.starterOpts||[]))if(!LOADREQ.has(n)&&nameToId[n]){LOADREQ.add(n);imgQ.unshift("§"+n)}
@@ -2024,6 +2049,7 @@ $("lSync").onclick=()=>sync();
  if(d&&d.fs){
   D=d;
   try{const cv=document.createElement("canvas");cv.width=cv.height=256;const x=cv.getContext("2d");x.fillStyle="#0c090a";x.fillRect(0,0,256,256);x.strokeStyle="#e8364a";x.lineWidth=22;x.beginPath();x.moveTo(128,24);x.lineTo(232,128);x.lineTo(128,232);x.lineTo(24,128);x.closePath();x.stroke();x.fillStyle="#e8364a";x.beginPath();x.arc(128,128,34,0,7);x.fill();D.app.dock.setIcon(cv.toDataURL("image/png")).catch(()=>{})}catch(e){}
+  try{if(!Object.keys(nameToId).length){const c=JSON.parse(localStorage.getItem("nzlolIds")||"{}");if(Object.keys(c).length){nameToId=c;render()}}}catch(e){}
   const st=await D.permissions.state("full-access").catch(()=>"unavailable");
   if(st==="granted")connect();
   else{lstat("","Prêt : clique sur Connecter (aucun mot de passe demandé).");$("lBtn").hidden=false}
