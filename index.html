@@ -992,8 +992,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   $("updCheck").onclick=async()=>{$("updInfo").textContent="Vérification…";try{const r=await nuzUpdate.check();if(!r.ready&&!r.needShell&&!r.err)$("updInfo").textContent="Version "+r.page+" · tu as la dernière version";else info()}catch(e){$("updInfo").textContent="Échec : "+e.message}}}})();
 
 /* ---------- Quoi de neuf ---------- */
-const APPVER="3.2.3";
-const CHANGES=[["3.2.3",["Cette fenêtre « Quoi de neuf », affichée une fois après chaque mise à jour.","Démarrage plus rapide : les images et les données du jeu déjà enregistrées s'affichent sans attendre le client LoL.","Sauvegarde plus légère sur les longues runs (vieux détails de parties résumés).","Guide : section sur les builds par champion et l'ordre des compétences."]],
+const APPVER="3.2.4";
+const CHANGES=[["3.2.4",["Mises à jour automatiques réparées pour Windows : la nouvelle version est gardée compressée et affichée directement, sans fichier bloqué par Windows."]],["3.2.3",["Cette fenêtre « Quoi de neuf », affichée une fois après chaque mise à jour.","Démarrage plus rapide : les images et les données du jeu déjà enregistrées s'affichent sans attendre le client LoL.","Sauvegarde plus légère sur les longues runs (vieux détails de parties résumés).","Guide : section sur les builds par champion et l'ordre des compétences."]],
  ["3.2.2",["Les mises à jour s'installent sans relancer l'appli, avec retour automatique à la version précédente en cas de problème."]],
  ["3.2.1",["Builds adaptés à chaque champion, avec 4 nouveaux builds (ADC Trinity, Juggernaut, Mage de combat, Tank AP).","Ordre des compétences habituel de chaque champion.","Capture sur kill à 5 % dans toutes les parties, placements compris.","Pop-up « Capturé ! » ou « Dommage, capture ratée ! » en partie."]]];
 const cmpVer=(a,b)=>{const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
