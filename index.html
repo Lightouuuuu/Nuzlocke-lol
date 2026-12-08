@@ -371,6 +371,7 @@ form.panel{padding:16px;display:flex;flex-direction:column;gap:12px}
 .tag{font:700 13px var(--cf);width:26px;text-align:center;border-radius:2px;padding:2px 0}.tag.w{background:#123d2b;color:var(--ok)}.tag.l{background:#3a1117;color:var(--red2)}
 </style>
 <main class="view" id="v-journal">
+  <div class="vt"><h2>JOURNAL</h2><button class="btn" id="undoBtn" style="margin-left:auto">Annuler la dernière action</button></div>
   <div class="panel" style="margin-bottom:16px"><div class="ph">Progression de la run · altitude (rang + LP)</div><div class="fig" id="lpFig" style="min-height:260px"><svg id="lpSvg" aria-label="Graphique de progression"></svg></div>
    <div class="legend"><span style="color:#f0c97a">● capture</span><span style="color:#ff5b6c">✕ mort</span><span>Survole un point pour le détail</span></div></div>
   <div class="panel" style="margin-bottom:16px">
@@ -378,7 +379,6 @@ form.panel{padding:16px;display:flex;flex-direction:column;gap:12px}
     <div class="route" id="route"></div>
     <div class="legend"><span>Vert : victoire</span><span>Rouge : défaite</span><span>Contour bleu : placement</span><span>Contour orange : game de capture</span><span>Étiquette orange : capturé sur kill</span></div>
   </div>
-  <div class="vt"><h2>JOURNAL</h2><button class="btn" id="undoBtn" style="margin-left:auto">Annuler la dernière action</button></div>
   <div class="jgrid">
     <form class="panel" id="gameForm">
       <div class="ph" style="padding:0">Saisie manuelle</div>
@@ -552,6 +552,55 @@ textarea{width:100%;min-height:90px;font:12px/1.4 ui-monospace,monospace;border-
 
 <script src="three.min.js"></script>
 <script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="fb.js"></script>
+<style id="polish">
+/* Mise au propre : mêmes couleurs, mêmes polices, marges et alignements harmonisés */
+.view{padding-top:24px}
+.vt{margin-bottom:18px;flex-wrap:wrap}.vt h2{line-height:1}
+.panel>.ph:first-child{padding-top:16px}
+/* Aventure : chiffres clés sous la montagne, tableau de run en tuiles */
+#v-aventure .kpis{margin-top:12px!important}
+.v3d{padding:0!important;gap:1px!important;background:var(--line)!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;overflow:hidden;margin-top:12px!important}
+.v3d .vk{background:var(--p);padding:14px 16px;gap:6px}
+.v3d .vk>span{font:700 12px var(--cf)!important;letter-spacing:.1em!important}
+.v3d .vk b{font:700 20px/1.15 var(--cf)!important}
+.v3d .vk small{font-size:12px;line-height:1.4}
+.v3d .row .btn{flex:1 1 auto}
+@media(max-width:1100px){.v3d{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:560px){.v3d{grid-template-columns:minmax(0,1fr)!important}}
+.bottom>.panel{display:flex;flex-direction:column}
+.bottom .phr{align-items:flex-start}
+#duoPanel{margin-top:12px}
+/* Équipe : cartes alignées */
+.tc h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc .rc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:18px}
+.tc .chips{min-height:50px;align-content:flex-start}
+.tc .realn{margin:-2px 0 4px}
+/* PC */
+.list{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.mini{display:grid!important;grid-template-columns:44px minmax(0,1fr);gap:10px 12px;align-items:center;padding:12px!important}
+.mini .av{width:44px!important;height:44px!important}
+.mini .mn{min-width:0}.mini .mn b{display:block;font:700 18px var(--cf);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .mn small{display:block;font-size:12px;color:var(--mute)}
+.mini .ma{grid-column:1/-1;display:flex;gap:6px}.mini .ma .btn{flex:1;min-height:32px;font-size:12px}
+/* Journal : titre en haut, saisie à côté de l'historique */
+.jgrid>form{max-width:none!important}
+#gameForm{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) minmax(0,1.4fr) minmax(0,1fr) minmax(0,.8fr) auto;gap:10px 12px;align-items:end}
+#gameForm .f2{display:contents}#gameForm>.ph{grid-column:1/-1}
+#gameForm .seg{min-height:40px;align-self:end}#gameForm .seg button{min-height:38px}
+#gameForm>.btn{min-height:40px!important;padding:0 22px;white-space:nowrap}
+#gEnL{grid-column:1/-1;order:2}#gameForm>p{grid-column:1/-1;order:3}
+@media(max-width:900px){#gameForm{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#gameForm .seg,#gameForm>.btn{grid-column:1/-1}}
+.tc h3{font-size:clamp(20px,2vw,30px)!important}
+#mupPanel{padding:0 0 16px}#mupPanel>p,#mupPanel>.mup{padding:0 16px}
+#achPanel{padding:0 0 16px!important}#achPanel>p,#achPanel>.achg{padding:0 16px}
+/* Réglages */
+.seg button{flex:1 0 auto;white-space:nowrap}
+/* En-tête sur une ligne pour les écrans moyens */
+@media(max-width:1420px){nav.tabs a{padding:0 7px;font-size:13px;letter-spacing:.06em}.top .in{gap:6px 12px}}
+@media(max-width:1180px){nav.tabs a{padding:0 5px;font-size:12px;letter-spacing:.04em}.logo{font-size:18px}}
+@media(max-width:1200px){#capLbl{display:none}}
+@media(min-width:760px){.top .in{flex-wrap:nowrap!important}nav.tabs{flex:1 1 auto!important;min-width:0}.top .in>*:not(nav){flex:none;white-space:nowrap}}
+</style>
 <script>
 {
 const RAW="Aatrox:T|Ahri:M|Akali:MT|Akshan:MT|Alistar:S|Ambessa:TJ|Amumu:JS|Anivia:M|Annie:MS|Aphelios:A|Ashe:AS|Aurelion Sol:M|Aurora:MT|Azir:M|Bard:S|Bel'Veth:J|Blitzcrank:S|Brand:SM|Braum:S|Briar:J|Caitlyn:A|Camille:T|Cassiopeia:M|Cho'Gath:T|Corki:M|Darius:T|Diana:JM|Dr. Mundo:T|Draven:A|Ekko:JM|Elise:J|Evelynn:J|Ezreal:A|Fiddlesticks:J|Fiora:T|Fizz:M|Galio:MS|Gangplank:T|Garen:T|Gnar:T|Gragas:JT|Graves:J|Gwen:T|Hecarim:J|Heimerdinger:MS|Hwei:MS|Illaoi:T|Irelia:T|Ivern:J|Janna:S|Jarvan IV:J|Jax:TJ|Jayce:T|Jhin:A|Jinx:A|K'Sante:T|Kai'Sa:A|Kalista:A|Karma:S|Karthus:J|Kassadin:M|Katarina:M|Kayle:T|Kayn:J|Kennen:T|Kha'Zix:J|Kindred:J|Kled:T|Kog'Maw:A|LeBlanc:M|Lee Sin:J|Leona:S|Lillia:J|Lissandra:M|Lucian:A|Lulu:S|Lux:SM|Malphite:T|Malzahar:M|Maokai:SJ|Master Yi:J|Mel:MS|Milio:S|Miss Fortune:A|Mordekaiser:T|Morgana:S|Naafiri:M|Nami:S|Nasus:T|Nautilus:S|Neeko:MS|Nidalee:J|Nilah:A|Nocturne:J|Nunu & Willump:J|Olaf:TJ|Orianna:M|Ornn:T|Pantheon:TS|Poppy:TJ|Pyke:S|Qiyana:M|Quinn:T|Rakan:S|Rammus:J|Rek'Sai:J|Rell:S|Renata Glasc:S|Renekton:T|Rengar:J|Riven:T|Rumble:T|Ryze:M|Samira:A|Sejuani:J|Senna:S|Seraphine:S|Sett:T|Shaco:J|Shen:T|Shyvana:J|Singed:T|Sion:T|Sivir:A|Skarner:J|Smolder:A|Sona:S|Soraka:S|Swain:S|Sylas:M|Syndra:M|Tahm Kench:TS|Taliyah:J|Talon:M|Taric:S|Teemo:T|Thresh:S|Tristana:A|Trundle:J|Tryndamere:T|Twisted Fate:M|Twitch:A|Udyr:J|Urgot:T|Varus:A|Vayne:A|Veigar:M|Vel'Koz:S|Vex:M|Vi:J|Viego:J|Viktor:M|Vladimir:M|Volibear:TJ|Warwick:J|Wukong:JT|Xayah:A|Xerath:S|Xin Zhao:J|Yasuo:M|Yone:M|Yorick:T|Yunara:A|Yuumi:S|Zac:J|Zed:M|Zeri:A|Ziggs:A|Zilean:S|Zoe:M|Zyra:S";
@@ -846,7 +895,7 @@ function v3Prompts(){if(!S||!S.started||v3Busy())return;v3Init();
  if(S.relicChoice>0)askRelic()}
 setInterval(v3Prompts,1500);
 /* ---------- Tableau de bord V3 (Aventure) ---------- */
-(function(){const k=$("kpis");if(k&&!$("v3dash")){const d=document.createElement("div");d.className="panel v3d";d.id="v3dash";k.before(d)}
+(function(){const k=$("kpis"),sc=document.querySelector("#v-aventure .scene"),bt=document.querySelector("#v-aventure .bottom");if(k&&sc)sc.after(k);if(k&&!$("v3dash")){const d=document.createElement("div");d.className="panel v3d";d.id="v3dash";(bt||k).after(d)}
  const st=document.createElement("style");st.textContent=`.v3d{margin-top:12px;padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 22px}
 .v3d .vk{display:flex;flex-direction:column;gap:4px;min-width:0}.v3d .vk>span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}.v3d .vk b{font:700 18px var(--cf)}
 .v3d .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.v3d .btn{min-height:30px;font-size:11px;padding:0 10px}.v3d select{min-height:30px;font-size:12px;max-width:150px}
@@ -876,7 +925,7 @@ function v3Chips(n){const c=[];const na=natureOf(n);if(na)c.push(`<span class="c
  if(v3LastBreath(n))c.push(`<span class="chip lb">Dernier souffle</span>`);return c.join("")}
 function v3SheetBits(n){const na=natureOf(n),lo=loreOf(n);return `<div class="row" style="margin:4px 0 8px;gap:8px;align-items:center">${nick(n)!==n?`<span class="muted">${esc(n)}</span>`:""}${S.rules.nick?`<button class="btn" data-rename="${esc(n)}" style="min-height:28px;font-size:11px">Renommer</button>`:""}${na?`<span class="chip nat">${esc(NATURES[na].t)} : ${esc(NATURES[na].d)}</span>`:""}${lo.length?`<span class="chip lore">Lien avec ${esc(lo.map(nick).join(", "))}</span>`:""}</div>`}
 /* ---------- Matchups (Journal) ---------- */
-function v3Matchups(){let p=$("mupPanel");const hp=$("hist")&&$("hist").closest(".panel");if(!p&&hp){p=document.createElement("div");p.className="panel";p.id="mupPanel";p.style.marginTop="16px";hp.after(p)}if(!p)return;
+function v3Matchups(){let p=$("mupPanel");const hp=$("hist")&&$("hist").closest(".panel");if(!p&&hp){p=document.createElement("div");p.className="panel";p.id="mupPanel";p.style.marginTop="16px";(hp.closest(".jgrid")||hp).after(p)}if(!p)return;
  const G=S.games.filter(g=>g.en&&g.en.length),vs={};G.forEach(g=>g.en.forEach(e=>{const o=vs[e]||(vs[e]={w:0,l:0});o[g.r==="W"?"w":"l"]++}));
  const L=Object.entries(vs).filter(([,o])=>o.w+o.l>=2).map(([e,o])=>({e,n:o.w+o.l,p:o.w/(o.w+o.l),o}));
  const good=L.slice().sort((a,b)=>b.p-a.p||b.n-a.n).slice(0,5),bad=L.slice().sort((a,b)=>a.p-b.p||b.n-a.n).slice(0,5);
@@ -992,8 +1041,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   $("updCheck").onclick=async()=>{$("updInfo").textContent="Vérification…";try{const r=await nuzUpdate.check();if(!r.ready&&!r.needShell&&!r.err)$("updInfo").textContent="Version "+r.page+" · tu as la dernière version";else info()}catch(e){$("updInfo").textContent="Échec : "+e.message}}}})();
 
 /* ---------- Quoi de neuf ---------- */
-const APPVER="3.2.5";
-const CHANGES=[["3.2.5",["Bouton « Voir les nouveautés » dans Paramètres > Gestion, pour relire la liste des changements.","Première mise à jour automatique de test sur Windows : si tu lis ceci, elle a marché !"]],["3.2.4",["Mises à jour automatiques réparées pour Windows : la nouvelle version est gardée compressée et affichée directement, sans fichier bloqué par Windows."]],["3.2.3",["Cette fenêtre « Quoi de neuf », affichée une fois après chaque mise à jour.","Démarrage plus rapide : les images et les données du jeu déjà enregistrées s'affichent sans attendre le client LoL.","Sauvegarde plus légère sur les longues runs (vieux détails de parties résumés).","Guide : section sur les builds par champion et l'ordre des compétences."]],
+const APPVER="3.2.6";
+const CHANGES=[["3.2.6",["Interface remise au propre, mêmes couleurs : chiffres clés sous la montagne, tableau de run en tuiles, PC lisible, cartes d'équipe alignées, Journal avec le titre en haut et la saisie sur une ligne."]],["3.2.5",["Bouton « Voir les nouveautés » dans Paramètres > Gestion, pour relire la liste des changements.","Première mise à jour automatique de test sur Windows : si tu lis ceci, elle a marché !"]],["3.2.4",["Mises à jour automatiques réparées pour Windows : la nouvelle version est gardée compressée et affichée directement, sans fichier bloqué par Windows."]],["3.2.3",["Cette fenêtre « Quoi de neuf », affichée une fois après chaque mise à jour.","Démarrage plus rapide : les images et les données du jeu déjà enregistrées s'affichent sans attendre le client LoL.","Sauvegarde plus légère sur les longues runs (vieux détails de parties résumés).","Guide : section sur les builds par champion et l'ordre des compétences."]],
  ["3.2.2",["Les mises à jour s'installent sans relancer l'appli, avec retour automatique à la version précédente en cas de problème."]],
  ["3.2.1",["Builds adaptés à chaque champion, avec 4 nouveaux builds (ADC Trinity, Juggernaut, Mage de combat, Tank AP).","Ordre des compétences habituel de chaque champion.","Capture sur kill à 5 % dans toutes les parties, placements compris.","Pop-up « Capturé ! » ou « Dommage, capture ratée ! » en partie."]]];
 const cmpVer=(a,b)=>{const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
@@ -1038,7 +1087,7 @@ function render(){
   return `<div class="tc" data-n="${esc(n)}" title="Voir le build" style="${LDURL[n]?`background:#111 url(${LDURL[n]}) 50% 12%/cover`:bg(n,"50% 30%")}">${LDURL[n]||IMGURL[n]||ICOURL[n]?"":`<span class="bi">${esc(n.replace(/[^A-Za-z]/g,"").slice(0,2).toUpperCase())}</span>`}<div class="tci">${S.rules.levels?`<span class="lvt">Niv. ${lvOf(n).lv}</span>`:""}${runesHtml(n)}${itemsHtml(n)}<h3>${esc(nick(n))}</h3>${nick(n)!==n?`<small class="realn">${esc(n)}</small>`:""}<div class="rc">${skinName(n)?esc(skinName(n))+" · ":""}${rec(n)}</div>${roleHtml(n)}<div class="chips">${v3Chips(n)}${neg?`<span class="chip ${id>=S.rules.neglectDeath-2?"bad":"warn"}">Négligé ${id}/${S.rules.neglectDeath}</span>`:""}${S.rules.obey&&streak(n)>=2?`<span class="chip ${tired(n)?"bad":"warn"}">${tired(n)?"Désobéit":"Fatigue "+streak(n)+"/"+S.rules.obeyMax}</span>`:""}</div><div class="acts"><button class="btn" data-tobox="${i}">PC</button><button class="btn" data-kill="${i}">Mémorial</button></div></div></div>`}).join("");
  for(let i=S.team.length;i<Math.min(max,6);i++)h+=`<div class="tc empty"><span>Emplacement libre</span></div>`;
  $("team").innerHTML=h;
- $("box").innerHTML=S.box.length?S.box.map((n,i)=>`<div class="panel mini">${av(n)}<b>${esc(nick(n))}${nick(n)!==n?`<small class="realn">${esc(n)}</small>`:""}</b><button class="btn" data-toteam="${i}">Équipe</button>${S.rules.daycare?`<button class="btn" data-daycare="${esc(n)}">${S.daycare===n?"Retirer de la pension":"Pension"}</button>`:""}</div>`).join(""):`<div class="panel empty-t">PC vide.</div>`;
+ $("box").innerHTML=S.box.length?S.box.map((n,i)=>`<div class="panel mini">${av(n)}<div class="mn"><b>${esc(nick(n))}</b>${nick(n)!==n?`<small>${esc(n)}</small>`:""}</div><div class="ma"><button class="btn" data-toteam="${i}">Équipe</button>${S.rules.daycare?`<button class="btn" data-daycare="${esc(n)}">${S.daycare===n?"Retirer de la pension":"Pension"}</button>`:""}</div></div>`).join(""):`<div class="panel empty-t">PC vide.</div>`;
  $("deadCount").textContent=S.dead.length+" tombé(s)";
  $("grave").innerHTML=S.dead.length?S.dead.slice().reverse().map(d=>{const g=S.games.filter(x=>x.c===d.n),w=g.filter(x=>x.r==="W").length;
   let best="—",bv=-1;g.forEach(x=>{const m=(x.kda||"").match(/(\d+)\D+(\d+)\D+(\d+)/);if(m){const v=(+m[1]+ +m[3])/Math.max(1,+m[2]);if(v>bv){bv=v;best=m[1]+"/"+m[2]+"/"+m[3]}}});
